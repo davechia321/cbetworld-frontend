@@ -1,15 +1,18 @@
-import React from 'react'
-import { Link, useHistory } from 'react-router-dom';
+import React, { useState, useEffect } from 'react'
 import decode from "jwt-decode";
 import { useWallet } from 'use-wallet'
 import styled from 'styled-components'
+import { Link, useHistory } from 'react-router-dom';
 import detectEthereumProvider from '@metamask/detect-provider'
-import useStore from '../../useStore';
-import Modal from '../Modal'
+
 import Icon from '../Icon';
-import { Now, copyToClipboard, tips, validateEmail, validateUsername } from '../../util';
-import config from '../../config.json'
-import networks from '../../blockchain/networks.json'
+import Modal from '../Modal';
+import useStore from '../../useStore';
+import config from '../../config.json';
+import networks from '../../blockchain/networks.json';
+import { Now, tips, validateEmail, validateUsername } from '../../util';
+import { getCTokenBalance } from 'blockchain/contracts';
+import { depositFunc } from 'blockchain/contracts';
 
 import logo from '../../assets/img/logo.webp'
 import bnb from '../../assets/img/bnb.svg'
@@ -30,8 +33,8 @@ interface HeaderInterface {
 const Header = () => {
 	// @ts-ignore
 	const history = useHistory();
-	const wallet = useWallet()
-	const {logined, currentAccountAddress, update, call} = useStore()
+	const wallet: any = useWallet()
+	const { logined, currentAccountAddress, update, call } = useStore()
 
 	const [status, setStatus] = React.useState<HeaderInterface>({
 		showLoginModal: false,
@@ -46,56 +49,53 @@ const Header = () => {
 		walletStatus: 0
 	})
 	const updateStatus = (params: Partial<HeaderInterface>) => setStatus({ ...status, ...params })
-	
+
 
 	const login = async () => {
 		try {
-			if(status.walletStatus === 0) {
+			if (status.walletStatus === 0) {
 				return window.open("https://chrome.google.com/webstore/detail/metamask/nkbihfbeogaeaoehlefnkodbefgpgknn", "_blank");
-			}
-			else if(status.walletStatus === 1) {
+			} else if (status.walletStatus === 1) {
 				await wallet.connect()
-			}
-			else if(status.walletStatus === 2) {
-				update({loading: true})
+			} else if (status.walletStatus === 2) {
+				update({ loading: true })
 				const signature = await sign()
-				update({loading: true})
-				const result = await call("/api/login", {
+				update({ loading: true })
+
+				const result: any = await call("/api/login", {
 					address: wallet.account,
 					sign: signature,
 				})
-				if(result){
-					switch(result['message']) {
-						case "success": {
-							const token = result['token'];
-							var data = decode(token) as any;
-							update({
-								currentAccountMail: data.email, 
-								currentAccountName: data.name, 
-								currentAccountAddress: data.address,
-								token: token, 
-								logined: true,
-								lasttime: Now()
-							})
-							tips("success", "Welcome to login"); 
-							updateStatus({showLoginModal: false, showMenuModal: false})
-							history.push("/")
-							break;
-						}
-						case "Please enter all required data.": tips("error", "Please enter all required data"); break;
-						case "No exists user.": tips("error", "User doesn't exists"); break;
-						case "No match password.": tips("warning", "Incorrect password"); break;
-						case "internal error": tips("error", "Error"); break;
+
+				if (result) {
+					if (result?.status) {
+						const token = result['token'];
+						let data = decode(token) as any;
+
+						update({
+							currentAccountMail: data.email,
+							currentAccountName: data.name,
+							currentAccountAddress: data.address,
+							token: token,
+							logined: true,
+							lasttime: Now()
+						})
+
+						tips("success", "Welcome to login");
+						updateStatus({ showLoginModal: false, showMenuModal: false })
+						history.push("/")
+					} else {
+						tips("error", result?.message || "Please enter all required data");
 					}
 				}
-				update({loading: false})
-			}
-			else if(status.walletStatus === 3) {
+
+				update({ loading: false })
+			} else if (status.walletStatus === 3) {
 				switchNetwork(config.CHAINID)
 			}
-		} catch(ex) {
+		} catch (ex) {
 			console.log(ex.message)
-			update({loading: false})
+			update({ loading: false })
 			return tips("error", "Error")
 		}
 	}
@@ -104,42 +104,45 @@ const Header = () => {
 		try {
 			const name = status.signupname;
 			const email = status.signupmail;
-			if(email.trim() === "" || !validateEmail(email)) return tips("error", "Email format invalid");
-			if(name.trim() === "" || !validateUsername(name)) return tips("error", "Name format invalid");
-			
-			if(status.walletStatus === 0) {
+			if (email.trim() === "" || !validateEmail(email)) return tips("error", "Email format invalid");
+			if (name.trim() === "" || !validateUsername(name)) return tips("error", "Name format invalid");
+
+			if (status.walletStatus === 0) {
 				return window.open("https://chrome.google.com/webstore/detail/metamask/nkbihfbeogaeaoehlefnkodbefgpgknn", "_blank");
-			}
-			else if(status.walletStatus === 1) {
+			} else if (status.walletStatus === 1) {
 				await wallet.connect()
-			}
-			else if(status.walletStatus === 2) {
-				update({loading: true})
+			} else if (status.walletStatus === 2) {
+				update({ loading: true, })
 				const signature = await sign()
-				const result = await call("/api/signup/register", {
+				const result: any = await call("/api/signup/register", {
 					name: name,
 					email: email,
 					address: wallet.account,
 					sign: signature
 				})
-				if(result){
-					switch(result['message']) {
-						case "success": tips("success", "Registered successfully"); updateStatus({showRegisterModal: false, showLoginModal: true, showMenuModal: false}); break;
-						case "Please enter all required data.": tips("error", "Invalid input value"); break;
-						case "Already exists same name or email or phone.": tips("error", "Already registered same user"); break;
-						case "internal error": tips("error", "Error"); break;
+
+				if (result) {
+					if (result?.status) {
+						tips("success", "Registered successfully");
+						updateStatus({
+							showRegisterModal: false,
+							showLoginModal: true,
+							showMenuModal: false
+						});
+					} else {
+						tips("error", result?.message || "Invalid input value");
 					}
 				}
-				update({loading: false})
-			}
-			else if(status.walletStatus === 3) {
+
+				update({ loading: false })
+			} else if (status.walletStatus === 3) {
 				switchNetwork(config.CHAINID)
 			}
-		} catch(ex) {
-			update({loading: false})
+		} catch (ex) {
+			update({ loading: false })
 			return tips("error", "Error")
 		}
-	} 
+	}
 
 	const detect = async () => {
 		const provider = await detectEthereumProvider()
@@ -196,6 +199,7 @@ const Header = () => {
 					wallet.account,
 				],
 			})
+
 			return signature
 		} catch (err) {
 			console.log(err)
@@ -216,7 +220,7 @@ const Header = () => {
 			logined: false,
 			lasttime: 0,
 		})
-		updateStatus({showWalletModal: false, showMenuModal: false})
+		updateStatus({ showWalletModal: false, showMenuModal: false })
 		wallet.reset()
 	}
 
@@ -241,224 +245,310 @@ const Header = () => {
 		}
 	}, [wallet.chainId, wallet.status, status.walletStatus])
 
+
+
+	const [cAmount, setCAmount] = useState<Number>(0)
+	useEffect(() => {
+		(async () => {
+			let amount = await getCTokenBalance(currentAccountAddress)
+			setCAmount(amount)
+		})()
+	}, [currentAccountAddress])
+
+	const [depositAmount, setDepositAmount] = useState<any>(0)
+	const depositClick = () => {
+		let balance = depositAmount
+		if (!balance || balance < 0) {
+			tips("error", "balance error");
+		}
+
+		console.log(balance)
+		depositFunc(currentAccountAddress)
+	}
+
 	return (
 		<StyledHeader>
 			<header>
 				<Link className="logo" to={"/"}>
-					<img src= {logo} />
+					<img src={logo} />
 					<h2>CBETWORLD</h2>
 				</Link>
+
 				<div className="container">
 					<div className="justify">
 						<div></div>
-						{
-							!logined && <div></div>
-						}
-						{
-							logined && <div className='balance' style={{display: window.innerWidth > 1280 ? 'flex': 'none'}}>
+						{!logined && (<div></div>)}
+
+						{logined && (
+							<div className='balance' style={{ display: window.innerWidth > 1280 ? 'flex' : 'none' }}>
 								<div className="flex middle coin">
-									-0.343223 
-									<img src={bnb} alt='coin' style={{marginLeft: '8px'}}/>
+									-0.343223
+									<img src={bnb} alt='coin' style={{ marginLeft: '8px' }} />
 								</div>
-								<div className="wallet" onClick={() => {updateStatus({showWalletModal: true})}}>Wallet</div>
+
+								<div className="wallet"
+									onClick={() => { updateStatus({ showWalletModal: true }) }}
+								>
+									Wallet
+								</div>
 							</div>
-						}
-						{
-							logined &&
-								<div className="flex middle">
-									<div className="search">
-										<div className="icon">
-											<Icon icon = "Search" height={18}></Icon>
-										</div>
-										<input type="text" placeholder='Search'/>
+						)}
+
+						{logined && (
+							<div className="flex middle">
+								<div className="search">
+									<div className="icon">
+										<Icon icon="Search" height={18}></Icon>
 									</div>
-									<div className="menus">
-										<Link to ="/profile" className='mr3'> <Icon icon = "User" /> </Link>
-										<Link to ="/chat" className='ml1 mr3'> <Icon icon = "Chat" size={19}/> </Link>
-										<div className='cursor ml1 mr3' style={{color: '#7c7c7c'}} onClick={() => {logOut()}}> 
-											<Icon icon = "Logout" size={24}/>
-										</div>
+
+									<input type="text" placeholder='Search' />
+								</div>
+
+								<div className="menus">
+									<Link to="/profile" className='mr3'> <Icon icon="User" /> </Link>
+									<Link to="/chat" className='ml1 mr3'> <Icon icon="Chat" size={19} /> </Link>
+
+									<div className='cursor ml1 mr3' style={{ color: '#7c7c7c' }} onClick={() => { logOut() }}>
+										<Icon icon="Logout" size={24} />
 									</div>
 								</div>
-						}
-						{
-							!logined && <div className="flex center" style={{display: window.innerWidth > 768 ? 'flex': 'none'}}>
-								<div className='sign-in' onClick={() => {updateStatus({showLoginModal: true})}}>SIGN IN</div>
-								<div className='sign-up'  onClick={() => {updateStatus({showRegisterModal: true})}}>REGISTER</div>
 							</div>
-						}
+						)}
+
+						{!logined && (
+							<div className="flex center" style={{ display: window.innerWidth > 768 ? 'flex' : 'none' }}>
+								<div className='sign-in' onClick={() => { updateStatus({ showLoginModal: true }) }}>SIGN IN</div>
+								<div className='sign-up' onClick={() => { updateStatus({ showRegisterModal: true }) }}>REGISTER</div>
+							</div>
+						)}
 					</div>
 				</div>
-				
-				<div className='pointer' style={{display: window.innerWidth < 768 ? 'flex': 'none'}} onClick={() => {updateStatus({showMenuModal: true})}}>
+
+				<div className='pointer' style={{ display: window.innerWidth < 768 ? 'flex' : 'none' }} onClick={() => { updateStatus({ showMenuModal: true }) }}>
 					<Icon icon='Menu' size={20} margin={14}></Icon>
 				</div>
 			</header>
-			{
-				status.showMenuModal && <StyledModal>
-					<div className="overlay" onClick={() => {updateStatus({showMenuModal: false})}}></div>
+
+			{status.showMenuModal && (
+				<StyledModal>
+					<div className="overlay" onClick={() => { updateStatus({ showMenuModal: false }) }} />
+
 					<div className="modal-container">
-						<div className='cursor' style={{position: 'fixed', right: '1rem', top: '1rem'}} onClick={() => {updateStatus({showMenuModal: false})}}>
-							<Icon icon="Close" marginLeft={10} size={22}/>
+						<div className='cursor' style={{ position: 'fixed', right: '1rem', top: '1rem' }} onClick={() => { updateStatus({ showMenuModal: false }) }}>
+							<Icon icon="Close" marginLeft={10} size={22} />
 						</div>
+
 						<StyledMenubar>
-							<Link className="menu" to = "/casino" onClick={() => {updateStatus({showMenuModal: false})}}>
+							<Link className="menu" to="/casino" onClick={() => { updateStatus({ showMenuModal: false }) }}>
 								<div className="icon" >
-									<Icon icon="Casino" size={20}/>
+									<Icon icon="Casino" size={20} />
 								</div>
 								<p className='p0 m0'>Casino</p>
 							</Link>
-							<Link className="menu" to = "/farm" onClick={() => {updateStatus({showMenuModal: false})}}> 
+
+							<Link className="menu" to="/farm" onClick={() => { updateStatus({ showMenuModal: false }) }}>
 								<div className="icon" >
-									<Icon icon="Sport" size={20}/>
+									<Icon icon="Sport" size={20} />
 								</div>
 								<p className='p0 m0'>Sport</p>
 							</Link>
-							<Link className="menu" to = "/promotion" onClick={() => {updateStatus({showMenuModal: false})}}>
+
+							<Link className="menu" to="/promotion" onClick={() => { updateStatus({ showMenuModal: false }) }}>
 								<div className="icon" >
-									<Icon icon="Promotion" size={17} height={20}/>
+									<Icon icon="Promotion" size={17} height={20} />
 								</div>
 								<p className='p0 m0'>Promotions</p>
 							</Link>
-							<Link className="menu" to = "/affiliate" onClick={() => {updateStatus({showMenuModal: false})}}>
+
+							<Link className="menu" to="/affiliate" onClick={() => { updateStatus({ showMenuModal: false }) }}>
 								<div className="icon" >
-									<Icon icon="Sport" size={20}/>
+									<Icon icon="Sport" size={20} />
 								</div>
 								<p className='p0 m0'>Sponsership</p>
 							</Link>
-							<Link className="menu" to = "/blog" onClick={() => {updateStatus({showMenuModal: false})}}>
+
+							<Link className="menu" to="/blog" onClick={() => { updateStatus({ showMenuModal: false }) }}>
 								<div className="icon" >
-									<Icon icon="Blog" size={20}/>
+									<Icon icon="Blog" size={20} />
 								</div>
 								<p className='p0 m0'>Blog</p>
 							</Link>
-							<Link className="menu" to = "/support" onClick={() => {updateStatus({showMenuModal: false})}}>
+
+							<Link className="menu" to="/support" onClick={() => { updateStatus({ showMenuModal: false }) }}>
 								<div className="icon" >
-									<Icon icon="Support" size={20}/>
+									<Icon icon="Support" size={20} />
 								</div>
 								<p className="p0 m0">Live Support</p>
 							</Link>
 						</StyledMenubar>
+
 						<div className='mt3'>
-							{
-								logined && <div className="flex middle center mt3 mb3">
-									<Link to ="/" className='mr3'> <Icon icon = "User" /> </Link>
-									<Link to ="/" className='ml1 mr3'> <Icon icon = "Chat" size={19}/> </Link>
-									<div className='cursor ml1 mr3' style={{color: '#7c7c7c'}} onClick={() => {logOut()}}> 
-										<Icon icon = "Logout" size={24}/>
+							{logined && (
+								<div className="flex middle center mt3 mb3">
+									<Link to="/" className='mr3'> <Icon icon="User" /> </Link>
+									<Link to="/" className='ml1 mr3'> <Icon icon="Chat" size={19} /> </Link>
+									<div className='cursor ml1 mr3' style={{ color: '#7c7c7c' }} onClick={() => { logOut() }}>
+										<Icon icon="Logout" size={24} />
 									</div>
 								</div>
-							}
-							<div className="search" style={{width: '100%', margin: '1rem 0'}}>
+							)}
+
+							<div className="search" style={{ width: '100%', margin: '1rem 0' }}>
 								<div className="icon">
-									<Icon icon = "Search" height={18}></Icon>
+									<Icon icon="Search" height={18}></Icon>
 								</div>
-								<input type="text" placeholder='Search'/>
+								<input type="text" placeholder='Search' />
 							</div>
-							{
-								logined && <div className='balance'>
+
+							{logined && (
+								<div className='balance'>
 									<div className="flex middle coin">
-										-0.343223 
-										<img src={bnb} alt='coin' style={{marginLeft: '8px'}}/>
+										-0.343223
+										<img src={bnb} alt='coin' style={{ marginLeft: '8px' }} />
 									</div>
-									<div className="wallet" onClick={() => {updateStatus({showWalletModal: true})}}>Wallet</div>
+									<div className="wallet" onClick={() => { updateStatus({ showWalletModal: true }) }}>Wallet</div>
 								</div>
-							}
+							)}
 						</div>
-						{
-							!logined && <div className="flex center mt1" >
-								<div className='sign-in' onClick={() => {updateStatus({showLoginModal: true})}}>SIGN IN</div>
-								<div className='sign-up'  onClick={() => {updateStatus({showRegisterModal: true})}}>REGISTER</div>
+
+						{!logined && (
+							<div className="flex center mt1" >
+								<div className='sign-in' onClick={() => { updateStatus({ showLoginModal: true }) }}>SIGN IN</div>
+								<div className='sign-up' onClick={() => { updateStatus({ showRegisterModal: true }) }}>REGISTER</div>
 							</div>
-						}
-					</div>	
+						)}
+					</div>
 				</StyledModal>
-			}
-			<Modal onClose = {() => {updateStatus({showRegisterModal: false})}} show={status.showRegisterModal} >
-				<div style={{position: 'absolute', right: '1rem', top: '1rem', cursor: 'pointer'}} onClick={() => {updateStatus({showRegisterModal: false})}}>
-					<Icon icon = "Close" size={22}/>
+			)}
+
+			<Modal onClose={() => { updateStatus({ showRegisterModal: false }) }} show={status.showRegisterModal} >
+				<div style={{ position: 'absolute', right: '1rem', top: '1rem', cursor: 'pointer' }} onClick={() => { updateStatus({ showRegisterModal: false }) }}>
+					<Icon icon="Close" size={22} />
 				</div>
+
 				<h1 className='text-center mt3'>REGISTER</h1>
 				<p className='mt3 mb1'>Email</p>
-				<input type="text" style={{width: '100%', fontSize: '18px'}} value={status.signupmail} onChange={(v) => {updateStatus({signupmail: v.target.value})}}/>
+
+				<input type="text"
+					style={{ width: '100%', fontSize: '18px' }}
+					value={status.signupmail}
+					onChange={(v) => { updateStatus({ signupmail: v.target.value }) }}
+				/>
+
 				<p className='mt3 mb1'>Username</p>
-				<input type="text" style={{width: '100%', fontSize: '18px'}} value={status.signupname} onChange={(v) => {updateStatus({signupname: v.target.value})}}/>
-				<button className="btn mt3" style={{backgroundColor: '#1F8A00'}} onClick={signup}>
-					{
-						status.walletStatus === 0 && "Install metamask"
-					}
-					{
-						status.walletStatus === 1 && "Connect metamask"
-					}
-					{
-						status.walletStatus === 2 && "Sign"
-					}
-					{
-						status.walletStatus === 3 && "Change network"
-					}
+
+				<input type="text"
+					style={{ width: '100%', fontSize: '18px' }}
+					value={status.signupname}
+					onChange={(v) => { updateStatus({ signupname: v.target.value }) }}
+				/>
+
+				<button className="btn mt3" style={{ backgroundColor: '#1F8A00' }} onClick={signup}>
+					{status.walletStatus === 0 && ("Install metamask")}
+					{status.walletStatus === 1 && ("Connect metamask")}
+					{status.walletStatus === 2 && ("Sign")}
+					{status.walletStatus === 3 && ("Change network")}
 				</button>
-				<p className='text-center'>Already have an account? <span style={{color: '#1F8A00', cursor: 'pointer'}} onClick={() => {updateStatus({showLoginModal: true, showRegisterModal: false})}}>Sign In</span></p>
+
+				<p className='text-center'>Already have an account? <span style={{ color: '#1F8A00', cursor: 'pointer' }} onClick={() => { updateStatus({ showLoginModal: true, showRegisterModal: false }) }}>Sign In</span></p>
 			</Modal>
-			
-			<Modal onClose = {() => {updateStatus({showLoginModal: false})}} show={status.showLoginModal} >
-				<div style={{position: 'absolute', right: '1rem', top: '1rem', cursor: 'pointer'}} onClick={() => {updateStatus({showLoginModal: false})}}>
-					<Icon icon = "Close" size={22}/>
+
+			<Modal onClose={() => { updateStatus({ showLoginModal: false }) }} show={status.showLoginModal} >
+				<div style={{ position: 'absolute', right: '1rem', top: '1rem', cursor: 'pointer' }} onClick={() => { updateStatus({ showLoginModal: false }) }}>
+					<Icon icon="Close" size={22} />
 				</div>
-				<h1 className='text-center mt3'>SIGN IN</h1>
-				<button className="btn mt3" style={{backgroundColor: '#1F8A00'}} onClick={login}>
-					{
-						status.walletStatus === 0 && "Install metamask"
-					}
-					{
-						status.walletStatus === 1 && "Connect metamask"
-					}
-					{
-						status.walletStatus === 2 && "Sign"
-					}
-					{
-						status.walletStatus === 3 && "Change network"
-					}
+
+				<h1 className='text-center mt3'>
+					SIGN IN
+				</h1>
+
+				<button className="btn mt3" style={{ backgroundColor: '#1F8A00' }} onClick={login}>
+					{status.walletStatus === 0 && ("Install metamask")}
+					{status.walletStatus === 1 && ("Connect metamask")}
+					{status.walletStatus === 2 && ("Sign")}
+					{status.walletStatus === 3 && ("Change network")}
 				</button>
 
 				<p className='text-center'>Forgot Password?</p>
-				<p className='text-center'>New user? <span style={{color: '#1F8A00', cursor: 'pointer'}} onClick={() => {updateStatus({showLoginModal: false, showRegisterModal: true})}}>Sign UP Now</span></p>
+				<p className='text-center'>New user? <span style={{ color: '#1F8A00', cursor: 'pointer' }} onClick={() => { updateStatus({ showLoginModal: false, showRegisterModal: true }) }}>Sign UP Now</span></p>
 			</Modal>
 
-			<Modal onClose = {() => {updateStatus({showWalletModal: false})}} show={status.showWalletModal} >
+			<Modal show={status.showWalletModal}
+				onClose={() => { updateStatus({ showWalletModal: false }) }}
+			>
 				<div className="flex center mt1">
 					<StyledTab>
-						<div className={`menu ${status.walletTab === 1 ? 'active' : ''}`} onClick={() => {updateStatus({walletTab: 1})}}>
+						<div className={`menu ${status.walletTab === 1 ? 'active' : ''}`} onClick={() => { updateStatus({ walletTab: 1 }) }}>
 							Deposit
 						</div>
-						<div className={`menu ${status.walletTab === 2 ? 'active' : ''}`} onClick={() => {updateStatus({walletTab: 2})}}>
+
+						<div className={`menu ${status.walletTab === 2 ? 'active' : ''}`} onClick={() => { updateStatus({ walletTab: 2 }) }}>
 							Withdraw
 						</div>
 					</StyledTab>
 				</div>
-				{
-					status.walletTab === 1 && <>
-						<p className='mt3 mb1'>Address</p>
-						 <input type="text" style={{width: '100%', fontSize: '18px'}} value={currentAccountAddress} readOnly/>
-						<button className="btn mt3 mb5" style={{backgroundColor: '#1F8A00'}} onClick={() => {copyToClipboard(currentAccountAddress)}}>COPY ADDRESS</button>
-					</>
-				}
-				{ 
-					status.walletTab === 2 && <>
-						 <p className='mt3 mb1'>Target address</p>
-						 <input type="text" style={{width: '100%', fontSize: '18px'}} value={status.withdrawAddress} onChange={(v) => {updateStatus({withdrawAddress: v.target.value})}}/>
 
-						 <p className='mt3 mb1'>Withdraw Amount</p>
-						 <input type="number" style={{width: '100%', fontSize: '18px'}} value={status.withdrawAmount} onChange={(v) => {updateStatus({withdrawAmount: v.target.value})}}/>
-						
-						<button className="btn mt3 mb5" style={{backgroundColor: '#1F8A00'}}>WITHDRAW</button>
+				{status.walletTab === 1 && (
+					<>
+						<div className='balance-wrapper'>
+							<p className='mt3 mb1'>Amount</p>
+
+							<div className='balance-max'>
+								<span>Balance: {cAmount}</span>
+
+								<div className='max-btn'
+									onClick={() => { setDepositAmount(cAmount) }}
+								>
+									Max
+								</div>
+							</div>
+						</div>
+
+						<input type="number"
+							value={depositAmount}
+							style={{ width: '100%', fontSize: '18px' }}
+							onChange={({ target }) => { setDepositAmount(target.value) }}
+						/>
+
+						<button className="btn mt3 mb5"
+							style={{ backgroundColor: '#1F8A00' }}
+							onClick={depositClick}
+						>
+							Deposit
+						</button>
 					</>
-				}
+				)}
+
+				{status.walletTab === 2 && (
+					<>
+						<p className='mt3 mb1'>Target address</p>
+
+						<input type="text"
+							style={{ width: '100%', fontSize: '18px' }}
+							value={status.withdrawAddress}
+							onChange={(v) => { updateStatus({ withdrawAddress: v.target.value }) }}
+						/>
+
+						<p className='mt3 mb1'>Withdraw Amount</p>
+
+						<input type="number"
+							style={{ width: '100%', fontSize: '18px' }}
+							value={status.withdrawAmount}
+							onChange={(v) => { updateStatus({ withdrawAmount: v.target.value }) }}
+						/>
+
+						<button className="btn mt3 mb5"
+							style={{ backgroundColor: '#1F8A00' }}
+						>
+							WITHDRAW
+						</button>
+					</>
+				)}
 			</Modal>
-			
 		</StyledHeader>
-	) 
+	)
 };
- 
+
 export default Header;
 
 const StyledMenubar = styled.div`
@@ -514,18 +604,18 @@ const StyledModal = styled.div`
 	}
 	.overlay{
 		position: fixed;
-		background-color: ${({theme}) => theme.modalOverlay};
+		background-color: ${({ theme }) => theme.modalOverlay};
 		width: 100%;
 		height: 100%;
 		left: 0;
 		top: 0;
-		opacity: ${({theme}) => theme.modalOpacity};
+		opacity: ${({ theme }) => theme.modalOpacity};
 	}
 	.modal-container{
 		display: block;
 		height: 100vh;
 		background-color:#1c1c1c;
-		color: ${({theme}) => theme.text};
+		color: ${({ theme }) => theme.text};
 		padding: 5rem 2rem 2rem;
 		position: absolute;
 		max-width: 600px;
