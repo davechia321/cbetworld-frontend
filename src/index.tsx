@@ -9,21 +9,21 @@ import Provider from 'providers';
 
 ReactDOM.render(
   <UseWalletProvider
-    // autoConnect={true}
+    autoConnect={true}
     connectors={{
-      injected: { chainId: [1, 2, 3, config.CHAINID, 5, 97, 250, 4002, 42161] },
-      walletconnect: {
-        rpc: {
-          5: "https://rpc.ankr.com/eth_goerli",
-          97: "https://bsc-testnet.public.blastapi.io",
-          250: "https://fantom-mainnet.gateway.pokt.network/v1/lb/62759259ea1b320039c9e7ac",
-          4002: "https://fantom-testnet.public.blastapi.io",
-          421613: "https://goerli-rollup.arbitrum.io/rpc"
-        },
-      },
+      injected: { chainId: [421613] },
+      // walletconnect: {
+      //   rpc: {
+      //     5: "https://rpc.ankr.com/eth_goerli",
+      //     97: "https://bsc-testnet.public.blastapi.io",
+      //     250: "https://fantom-mainnet.gateway.pokt.network/v1/lb/62759259ea1b320039c9e7ac",
+      //     4002: "https://fantom-testnet.public.blastapi.io",
+      //     421613: "https://goerli-rollup.arbitrum.io/rpc"
+      //   },
+      // },
     }}
   >
-    
+
     <Provider>
       <React.StrictMode>
         <StyledThemeProvider>

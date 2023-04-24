@@ -7,12 +7,11 @@ import detectEthereumProvider from '@metamask/detect-provider'
 
 import Icon from '../Icon';
 import Modal from '../Modal';
-import useStore from '../../useStore';
 import config from '../../config.json';
 import networks from '../../blockchain/networks.json';
 import { Now, tips, validateEmail, validateUsername } from '../../util';
-import { getCTokenBalance } from 'blockchain/contracts';
-import { depositFunc } from 'blockchain/contracts';
+import { useBlockchainContext } from 'providers';
+import { restApi } from 'providers/restapi';
 
 import logo from '../../assets/img/logo.webp'
 import bnb from '../../assets/img/bnb.svg'
@@ -34,7 +33,8 @@ const Header = () => {
 	// @ts-ignore
 	const history = useHistory();
 	const wallet: any = useWallet()
-	const { logined, currentAccountAddress, update, call } = useStore()
+	const [state, { authUpdate, deposit }] = useBlockchainContext()
+	const { logined } = state.authInfo
 
 	const [status, setStatus] = React.useState<HeaderInterface>({
 		showLoginModal: false,
@@ -46,103 +46,146 @@ const Header = () => {
 		walletTab: 1,
 		withdrawAddress: '',
 		withdrawAmount: '',
-		walletStatus: 0
+		walletStatus: 0 // 0: no metamask detect, 1: not connected, 2: connected
 	})
+
 	const updateStatus = (params: Partial<HeaderInterface>) => setStatus({ ...status, ...params })
 
 
 	const login = async () => {
+		// if metamask weren't installed
+		if (status.walletStatus === 0) {
+			return window.open("https://chrome.google.com/webstore/detail/metamask/nkbihfbeogaeaoehlefnkodbefgpgknn", "_blank");
+		}
+
+		// if metamask isn't connected
+		if (wallet.status != "connected") {
+			connectToMetamask();
+			return 0;
+		}
+
+		// login in
 		try {
-			if (status.walletStatus === 0) {
-				return window.open("https://chrome.google.com/webstore/detail/metamask/nkbihfbeogaeaoehlefnkodbefgpgknn", "_blank");
-			} else if (status.walletStatus === 1) {
-				await wallet.connect()
-			} else if (status.walletStatus === 2) {
-				update({ loading: true })
-				const signature = await sign()
-				update({ loading: true })
-
-				const result: any = await call("/api/login", {
-					address: wallet.account,
-					sign: signature,
-				})
-
-				if (result) {
-					if (result?.status) {
-						const token = result['token'];
-						let data = decode(token) as any;
-
-						update({
-							currentAccountMail: data.email,
-							currentAccountName: data.name,
-							currentAccountAddress: data.address,
-							token: token,
-							logined: true,
-							lasttime: Now()
-						})
-
-						tips("success", "Welcome to login");
-						updateStatus({ showLoginModal: false, showMenuModal: false })
-						history.push("/")
-					} else {
-						tips("error", result?.message || "Please enter all required data");
-					}
-				}
-
-				update({ loading: false })
-			} else if (status.walletStatus === 3) {
-				switchNetwork(config.CHAINID)
+			authUpdate({ loading: true })
+			const signature = await sign()
+			const params = {
+				address: wallet.account,
+				sign: signature,
 			}
-		} catch (ex) {
-			console.log(ex.message)
-			update({ loading: false })
-			return tips("error", "Error")
+
+			const result = await restApi.login(params)
+			if (result) {
+				if (result?.status) {
+					const token = result['token'];
+					let data = decode(token) as any;
+
+					authUpdate({
+						token: token,
+						logined: true,
+						account: data.address,
+						accountName: data.name,
+						accountMail: data.email,
+						lasttime: Now()
+					})
+
+					tips("success", "Welcome to login");
+					updateStatus({ showLoginModal: false, showMenuModal: false })
+					history.push("/")
+				} else {
+					tips("error", result?.message || "Please enter all required data");
+				}
+			}
+
+			authUpdate({ loading: false })
+		} catch (err) {
+			authUpdate({ loading: false })
+			tips("error", err?.message || "Login failed");
 		}
 	}
 
 	const signup = async () => {
+
+		// if metamask weren't installed
+		if (status.walletStatus === 0) {
+			return window.open("https://chrome.google.com/webstore/detail/metamask/nkbihfbeogaeaoehlefnkodbefgpgknn", "_blank");
+		}
+
+		// if metamask isn't connected
+		if (wallet.status != "connected") {
+			connectToMetamask();
+			return 0;
+		}
+
 		try {
 			const name = status.signupname;
 			const email = status.signupmail;
 			if (email.trim() === "" || !validateEmail(email)) return tips("error", "Email format invalid");
 			if (name.trim() === "" || !validateUsername(name)) return tips("error", "Name format invalid");
 
-			if (status.walletStatus === 0) {
-				return window.open("https://chrome.google.com/webstore/detail/metamask/nkbihfbeogaeaoehlefnkodbefgpgknn", "_blank");
-			} else if (status.walletStatus === 1) {
-				await wallet.connect()
-			} else if (status.walletStatus === 2) {
-				update({ loading: true, })
-				const signature = await sign()
-				const result: any = await call("/api/signup/register", {
-					name: name,
-					email: email,
-					address: wallet.account,
-					sign: signature
-				})
-
-				if (result) {
-					if (result?.status) {
-						tips("success", "Registered successfully");
-						updateStatus({
-							showRegisterModal: false,
-							showLoginModal: true,
-							showMenuModal: false
-						});
-					} else {
-						tips("error", result?.message || "Invalid input value");
-					}
-				}
-
-				update({ loading: false })
-			} else if (status.walletStatus === 3) {
-				switchNetwork(config.CHAINID)
+			authUpdate({ loading: true, })
+			const signature = await sign()
+			const params = {
+				name: name,
+				email: email,
+				address: wallet.account,
+				sign: signature
 			}
-		} catch (ex) {
-			update({ loading: false })
-			return tips("error", "Error")
+
+			const result = await restApi.register(params)
+			if (result) {
+				if (result?.status) {
+					tips("success", "Registered successfully");
+					updateStatus({
+						showRegisterModal: false,
+						showLoginModal: true,
+						showMenuModal: false
+					});
+				} else {
+					tips("error", result?.message || "Invalid input value");
+				}
+			}
+
+			authUpdate({ loading: false })
+		} catch (err) {
+			authUpdate({ loading: false })
+			tips("error", err?.message || "Sign up failed");
 		}
 	}
+
+	const logOut = () => {
+		authUpdate({
+			token: '',
+			account: '',
+			accountMail: '',
+			accountName: '',
+			logined: false,
+			lasttime: 0,
+		})
+		updateStatus({ showWalletModal: false, showMenuModal: false })
+		wallet.reset()
+	}
+
+	// metamask actions
+	const connectToMetamask = async () => {
+		wallet.connect().then((res) => {
+			(async () => {
+				try {
+					//if metamask is connected and wallet is not connected ( chain error))
+					if (wallet.status === "error") {
+						// if metamask connected
+						var accounts = await window.ethereum.request({
+							method: "eth_accounts",
+						});
+						if (accounts.length > 0) {
+							await switchNetwork();
+						}
+					}
+				} catch (err: any) {
+					console.log(err.message);
+				}
+			})();
+		});
+	};
 
 	const detect = async () => {
 		const provider = await detectEthereumProvider()
@@ -153,22 +196,24 @@ const Header = () => {
 		}
 	}
 
-	const switchNetwork = async (chainId: number) => {
+	const switchNetwork = async () => {
 		try {
-			const ret = await wallet.ethereum.request({
+			await window.ethereum.request({
 				method: 'wallet_switchEthereumChain',
-				params: [{ chainId: '0x' + Number(chainId).toString(16) }],
+				params: [{ chainId: '0x' + Number(config.CHAINID).toString(16) }],
 			})
 		} catch (error) {
-			console.log(error)
-			addNetwork(config.CHAINID)
+			console.log("switchNetwork", error.code)
+			// if user didn't reject
+			if (error.code != 4001)
+				addNetwork(config.CHAINID)
 		}
 	}
 
 	const addNetwork = async (chainId: number) => {
 		try {
-			const network = networks.find((data) => data.chainId == chainId)
-			await wallet.ethereum.request({
+			const network = networks.find((data) => data.chainId == chainId);
+			await window.ethereum.request({
 				method: 'wallet_addEthereumChain',
 				params: [
 					{
@@ -184,7 +229,6 @@ const Header = () => {
 					},
 				],
 			})
-			switchNetwork(chainId)
 		} catch (err) {
 			tips('warning', "Error add network ")
 		}
@@ -210,60 +254,19 @@ const Header = () => {
 		detect()
 	}, [])
 
-
-	const logOut = () => {
-		update({
-			currentAccountMail: '',
-			currentAccountName: '',
-			currentAccountAddress: '',
-			token: '',
-			logined: false,
-			lasttime: 0,
-		})
-		updateStatus({ showWalletModal: false, showMenuModal: false })
-		wallet.reset()
-	}
-
-	React.useEffect(() => {
-		// if (!wallet.ethereum && logined ) return logOut()
-		if (wallet.status != 'connected') {
-			wallet.connect()
-			updateStatus({ walletStatus: 1 })
-			return
-		}
-		if (
-			wallet.account &&
-			!logined &&
-			Number(wallet.chainId) === config.CHAINID
-		) {
-			updateStatus({ walletStatus: 2 })
-		}
-		if ((!logined && status.walletStatus == 1)) {
-			if (Number(wallet.chainId) !== config.CHAINID) {
-				updateStatus({ walletStatus: 3 })
-			}
-		}
-	}, [wallet.chainId, wallet.status, status.walletStatus])
-
-
-
-	const [cAmount, setCAmount] = useState<Number>(0)
-	useEffect(() => {
-		(async () => {
-			let amount = await getCTokenBalance(currentAccountAddress)
-			setCAmount(amount)
-		})()
-	}, [currentAccountAddress])
-
 	const [depositAmount, setDepositAmount] = useState<any>(0)
-	const depositClick = () => {
-		let balance = depositAmount
+	const depositClick = async () => {
+		let balance = Number(depositAmount) || 0
 		if (!balance || balance < 0) {
 			tips("error", "balance error");
+			return;
 		}
 
-		console.log(balance)
-		depositFunc(currentAccountAddress)
+		let result = await deposit(balance)
+		if (!result) return;
+
+		console.log(result)
+		updateStatus({ showWalletModal: false })
 	}
 
 	return (
@@ -421,6 +424,7 @@ const Header = () => {
 				</StyledModal>
 			)}
 
+			{/* rgister modal */}
 			<Modal onClose={() => { updateStatus({ showRegisterModal: false }) }} show={status.showRegisterModal} >
 				<div style={{ position: 'absolute', right: '1rem', top: '1rem', cursor: 'pointer' }} onClick={() => { updateStatus({ showRegisterModal: false }) }}>
 					<Icon icon="Close" size={22} />
@@ -444,15 +448,14 @@ const Header = () => {
 				/>
 
 				<button className="btn mt3" style={{ backgroundColor: '#1F8A00' }} onClick={signup}>
-					{status.walletStatus === 0 && ("Install metamask")}
-					{status.walletStatus === 1 && ("Connect metamask")}
-					{status.walletStatus === 2 && ("Sign")}
-					{status.walletStatus === 3 && ("Change network")}
+					{wallet.status !== "connected" && ("Connect metamask")}
+					{wallet.status === "connected" && ("Sign")}
 				</button>
 
 				<p className='text-center'>Already have an account? <span style={{ color: '#1F8A00', cursor: 'pointer' }} onClick={() => { updateStatus({ showLoginModal: true, showRegisterModal: false }) }}>Sign In</span></p>
 			</Modal>
 
+			{/* login modal */}
 			<Modal onClose={() => { updateStatus({ showLoginModal: false }) }} show={status.showLoginModal} >
 				<div style={{ position: 'absolute', right: '1rem', top: '1rem', cursor: 'pointer' }} onClick={() => { updateStatus({ showLoginModal: false }) }}>
 					<Icon icon="Close" size={22} />
@@ -463,10 +466,8 @@ const Header = () => {
 				</h1>
 
 				<button className="btn mt3" style={{ backgroundColor: '#1F8A00' }} onClick={login}>
-					{status.walletStatus === 0 && ("Install metamask")}
-					{status.walletStatus === 1 && ("Connect metamask")}
-					{status.walletStatus === 2 && ("Sign")}
-					{status.walletStatus === 3 && ("Change network")}
+					{wallet.status !== "connected" && ("Connect metamask")}
+					{wallet.status === "connected" && ("Sign")}
 				</button>
 
 				<p className='text-center'>Forgot Password?</p>
@@ -494,10 +495,10 @@ const Header = () => {
 							<p className='mt3 mb1'>Amount</p>
 
 							<div className='balance-max'>
-								<span>Balance: {cAmount}</span>
+								<span>Balance: {state.balance}</span>
 
 								<div className='max-btn'
-									onClick={() => { setDepositAmount(cAmount) }}
+									onClick={() => { setDepositAmount(state.balance) }}
 								>
 									Max
 								</div>
