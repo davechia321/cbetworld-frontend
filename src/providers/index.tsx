@@ -52,6 +52,9 @@ export default function Provider({ children }: any) {
     })();
   }, [wallet.status])
 
+  // blockchain actions
+  
+
   return (
     <BlockchainContext.Provider
       value={useMemo(
