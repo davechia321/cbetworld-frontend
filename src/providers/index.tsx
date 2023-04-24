@@ -1,11 +1,6 @@
-import React from 'react'
 import { ethers } from "ethers";
 import { useWallet } from "use-wallet";
 import { createContext, useContext, useReducer, useMemo, useEffect, } from "react";
-
-import { toBigNum, fromBigNum } from "../util";
-import { ctokenContract, ctokenRouter } from "./contracts";
-import { ctokenStaking, ctokenTreasury } from "./contracts";
 
 // create context
 const BlockchainContext = createContext<any>({});
@@ -58,18 +53,19 @@ export default function Provider({ children }: any) {
   }, [wallet.status])
 
   return (
-    <BlockchainContext.Provider>
-    //       value= { useMemo(
-    //         () => [
-    //     state,
-    //     {
-    //       dispatch,
-    //     },
-    //   ],
-    //     [state]
-    //       )
-    // }
-    //   { children }
+    <BlockchainContext.Provider
+      value={useMemo(
+        () => [
+          state,
+          {
+            dispatch,
+          },
+        ],
+        [state]
+      )
+      }
+    >
+      {children}
     </BlockchainContext.Provider>
   );
 }
