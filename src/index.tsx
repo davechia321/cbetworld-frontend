@@ -2,14 +2,10 @@ import React from 'react';
 import ReactDOM from 'react-dom';
 import { UseWalletProvider } from 'use-wallet'
 import App from './App';
-import { Provider } from 'react-redux';
 import reportWebVitals from './reportWebVitals';
-import { configureStore } from '@reduxjs/toolkit';
-import Slice from './reducer'
 import StyledThemeProvider from './theme'
 import config from './config.json'
-
-const store = configureStore({ reducer: Slice.reducer });
+import Provider from 'providers';
 
 ReactDOM.render(
   <UseWalletProvider
@@ -27,7 +23,8 @@ ReactDOM.render(
       },
     }}
   >
-    <Provider store={store}>
+    
+    <Provider>
       <React.StrictMode>
         <StyledThemeProvider>
           <App />
