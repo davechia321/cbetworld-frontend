@@ -1,9 +1,6 @@
 import { ethers } from "ethers";
 import { NotificationManager } from 'react-notifications';
 
-import config from './config.json'
-
-
 export const tips = (type = "success", html: string) => {
 	switch (type) {
 		case 'info':
@@ -22,7 +19,6 @@ export const tips = (type = "success", html: string) => {
 	}
 }
 
-export const proxy = config.REACT_APP_PROXY || 'http://127.0.0.1:5000/'
 export const Now = () => Math.round(new Date().getTime() / 1000);
 
 export const TF = (time: number, offset: number = 2) => {

@@ -24,17 +24,16 @@ interface HeaderInterface {
 	signupmail: string
 	signupname: string
 	walletTab: number
-	withdrawAddress: string
-	withdrawAmount: string
 	walletStatus: number
 }
 
+const signMessage = 'Welcome to CBETWORLD! \n Click to sign in and accept the Terms of Service. \n This request will not trigger a blockchain transaction or cost any gas fees. \n Wallet address: '
 const Header = () => {
 	// @ts-ignore
 	const history = useHistory();
 	const wallet: any = useWallet()
-	const [state, { authUpdate, deposit }] = useBlockchainContext()
-	const { logined } = state.authInfo
+	const [state, { dispatch, authUpdate, deposit }] = useBlockchainContext()
+	const { logined, token } = state.authInfo
 
 	const [status, setStatus] = React.useState<HeaderInterface>({
 		showLoginModal: false,
@@ -44,13 +43,10 @@ const Header = () => {
 		signupmail: '',
 		signupname: '',
 		walletTab: 1,
-		withdrawAddress: '',
-		withdrawAmount: '',
-		walletStatus: 0 // 0: no metamask detect, 1: not connected, 2: connected
+		walletStatus: 0, // 0: no metamask detect, 1: not connected, 2: connected
 	})
 
 	const updateStatus = (params: Partial<HeaderInterface>) => setStatus({ ...status, ...params })
-
 
 	const login = async () => {
 		// if metamask weren't installed
@@ -67,7 +63,7 @@ const Header = () => {
 		// login in
 		try {
 			authUpdate({ loading: true })
-			const signature = await sign()
+			const signature = await sign(signMessage + wallet.account)
 			const params = {
 				address: wallet.account,
 				sign: signature,
@@ -123,7 +119,7 @@ const Header = () => {
 			if (name.trim() === "" || !validateUsername(name)) return tips("error", "Name format invalid");
 
 			authUpdate({ loading: true, })
-			const signature = await sign()
+			const signature = await sign(signMessage + wallet.account)
 			const params = {
 				name: name,
 				email: email,
@@ -234,12 +230,12 @@ const Header = () => {
 		}
 	}
 
-	const sign = async () => {
+	const sign = async (signMessage: string) => {
 		try {
 			const signature = await wallet.ethereum?.request({
 				method: 'personal_sign',
 				params: [
-					`Welcome to CBETWORLD! \n Click to sign in and accept the Terms of Service. \n This request will not trigger a blockchain transaction or cost any gas fees. \n Wallet address: ${wallet.account}`,
+					signMessage,
 					wallet.account,
 				],
 			})
@@ -254,7 +250,11 @@ const Header = () => {
 		detect()
 	}, [])
 
-	const [depositAmount, setDepositAmount] = useState<any>(0)
+	const [depositAmount, setDepositAmount] = useState<number>(0)
+	const [withAmount, setWithAmount] = useState<number>(0)
+	const [withAddr, setWithAddr] = useState<string>('')
+
+
 	const depositClick = async () => {
 		let balance = Number(depositAmount) || 0
 		if (!balance || balance < 0) {
@@ -267,6 +267,41 @@ const Header = () => {
 
 		console.log(result)
 		updateStatus({ showWalletModal: false })
+	}
+
+	const withDrawFunc = async () => {
+		if (!withAddr) {
+			tips("error", "Target address is required")
+		} else if (state.balance < 10) {
+			tips("error", "Account balance is not enough")
+		} else if (withAmount < 10) {
+			tips("error", "min withdraw balance is 10")
+		} else if (withAmount > state.balance) {
+			tips("error", "max withdraw balance is " + state.balance)
+		} else {
+			authUpdate({ loading: true })
+
+			let message = 'withdraw ' + withAmount
+			const signature = await sign(message)
+
+			const withDrawData = {
+				withdrawAmount: withAmount,
+				signature: signature,
+				targetAddr: withAddr,
+			}
+
+			let result = await restApi.withdrawRequest(withDrawData, token)
+
+			if (result.status) {
+				let userData = result.userData
+				updateStatus({ showWalletModal: false })
+
+				let tempBalance = userData?.balance - withAmount
+				dispatch({ type: "balance", payload: tempBalance });
+			}
+
+			authUpdate({ loading: false })
+		}
 	}
 
 	return (
@@ -285,7 +320,7 @@ const Header = () => {
 						{logined && (
 							<div className='balance' style={{ display: window.innerWidth > 1280 ? 'flex' : 'none' }}>
 								<div className="flex middle coin">
-									-0.343223
+									{state?.balance || 0}
 									<img src={bnb} alt='coin' style={{ marginLeft: '8px' }} />
 								</div>
 
@@ -334,7 +369,11 @@ const Header = () => {
 
 			{status.showMenuModal && (
 				<StyledModal>
-					<div className="overlay" onClick={() => { updateStatus({ showMenuModal: false }) }} />
+					<div className="overlay"
+						onClick={() => {
+							updateStatus({ showMenuModal: false })
+						}}
+					/>
 
 					<div className="modal-container">
 						<div className='cursor' style={{ position: 'fixed', right: '1rem', top: '1rem' }} onClick={() => { updateStatus({ showMenuModal: false }) }}>
@@ -342,45 +381,69 @@ const Header = () => {
 						</div>
 
 						<StyledMenubar>
-							<Link className="menu" to="/casino" onClick={() => { updateStatus({ showMenuModal: false }) }}>
+							<Link to="/casino"
+								className="menu"
+								onClick={() => { updateStatus({ showMenuModal: false }) }}
+							>
 								<div className="icon" >
 									<Icon icon="Casino" size={20} />
 								</div>
+
 								<p className='p0 m0'>Casino</p>
 							</Link>
 
-							<Link className="menu" to="/farm" onClick={() => { updateStatus({ showMenuModal: false }) }}>
+							<Link to="/farm"
+								className="menu"
+								onClick={() => { updateStatus({ showMenuModal: false }) }}
+							>
 								<div className="icon" >
-									<Icon icon="Sport" size={20} />
+									<Icon icon="Stake" size={20} />
 								</div>
-								<p className='p0 m0'>Sport</p>
+
+								<p className='p0 m0'>Stake</p>
 							</Link>
 
-							<Link className="menu" to="/promotion" onClick={() => { updateStatus({ showMenuModal: false }) }}>
+							<Link to="/promotion"
+								className="menu"
+								onClick={() => { updateStatus({ showMenuModal: false }) }}
+							>
 								<div className="icon" >
 									<Icon icon="Promotion" size={17} height={20} />
 								</div>
+
 								<p className='p0 m0'>Promotions</p>
 							</Link>
 
-							<Link className="menu" to="/affiliate" onClick={() => { updateStatus({ showMenuModal: false }) }}>
+							<Link to="/affiliate"
+								className="menu"
+								onClick={() => { updateStatus({ showMenuModal: false }) }}
+							>
 								<div className="icon" >
-									<Icon icon="Sport" size={20} />
+									<Icon icon="Stake" size={20} />
 								</div>
+
 								<p className='p0 m0'>Sponsership</p>
 							</Link>
 
-							<Link className="menu" to="/blog" onClick={() => { updateStatus({ showMenuModal: false }) }}>
+							<Link to="/blog"
+								className="menu"
+								onClick={() => { updateStatus({ showMenuModal: false }) }}
+							>
 								<div className="icon" >
 									<Icon icon="Blog" size={20} />
 								</div>
+
 								<p className='p0 m0'>Blog</p>
 							</Link>
 
-							<Link className="menu" to="/support" onClick={() => { updateStatus({ showMenuModal: false }) }}>
+							<Link to="/support"
+								className="menu"
+								onClick={() => { updateStatus({ showMenuModal: false }) }}
+							>
 								<div className="icon" >
 									<Icon icon="Support" size={20} />
 								</div>
+
 								<p className="p0 m0">Live Support</p>
 							</Link>
 						</StyledMenubar>
@@ -406,7 +469,7 @@ const Header = () => {
 							{logined && (
 								<div className='balance'>
 									<div className="flex middle coin">
-										-0.343223
+										{state?.balance || 0}
 										<img src={bnb} alt='coin' style={{ marginLeft: '8px' }} />
 									</div>
 									<div className="wallet" onClick={() => { updateStatus({ showWalletModal: true }) }}>Wallet</div>
@@ -457,7 +520,15 @@ const Header = () => {
 
 			{/* login modal */}
 			<Modal onClose={() => { updateStatus({ showLoginModal: false }) }} show={status.showLoginModal} >
-				<div style={{ position: 'absolute', right: '1rem', top: '1rem', cursor: 'pointer' }} onClick={() => { updateStatus({ showLoginModal: false }) }}>
+				<div
+					onClick={() => { updateStatus({ showLoginModal: false }) }}
+					style={{
+						position: 'absolute',
+						right: '1rem',
+						top: '1rem',
+						cursor: 'pointer'
+					}}
+				>
 					<Icon icon="Close" size={22} />
 				</div>
 
@@ -495,10 +566,10 @@ const Header = () => {
 							<p className='mt3 mb1'>Amount</p>
 
 							<div className='balance-max'>
-								<span>Balance: {state.balance}</span>
+								<span>Balance: {state.amount}</span>
 
 								<div className='max-btn'
-									onClick={() => { setDepositAmount(state.balance) }}
+									onClick={() => { setDepositAmount(state.amount) }}
 								>
 									Max
 								</div>
@@ -508,7 +579,10 @@ const Header = () => {
 						<input type="number"
 							value={depositAmount}
 							style={{ width: '100%', fontSize: '18px' }}
-							onChange={({ target }) => { setDepositAmount(target.value) }}
+							onChange={({ target }) => {
+								let value = Number(target.value)
+								setDepositAmount(value)
+							}}
 						/>
 
 						<button className="btn mt3 mb5"
@@ -525,21 +599,39 @@ const Header = () => {
 						<p className='mt3 mb1'>Target address</p>
 
 						<input type="text"
+							value={withAddr}
+							onChange={({ target }) => {
+								setWithAddr(target.value)
+							}}
 							style={{ width: '100%', fontSize: '18px' }}
-							value={status.withdrawAddress}
-							onChange={(v) => { updateStatus({ withdrawAddress: v.target.value }) }}
 						/>
 
-						<p className='mt3 mb1'>Withdraw Amount</p>
+						<div className='balance-wrapper'>
+							<p className='mt3 mb1'>Withdraw Amount</p>
+
+							<div className='balance-max'>
+								<span>Balance: {state.balance}</span>
+
+								<div className='max-btn'
+									onClick={() => { setWithAmount(state.balance) }}
+								>
+									Max
+								</div>
+							</div>
+						</div>
 
 						<input type="number"
 							style={{ width: '100%', fontSize: '18px' }}
-							value={status.withdrawAmount}
-							onChange={(v) => { updateStatus({ withdrawAmount: v.target.value }) }}
+							value={withAmount}
+							onChange={({ target }) => {
+								let value = Number(target.value)
+								setWithAmount(value)
+							}}
 						/>
 
 						<button className="btn mt3 mb5"
 							style={{ backgroundColor: '#1F8A00' }}
+							onClick={withDrawFunc}
 						>
 							WITHDRAW
 						</button>

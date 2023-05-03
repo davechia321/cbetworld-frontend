@@ -1,4 +1,4 @@
-import React, { useContext } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import styled, { ThemeContext } from 'styled-components'
 import { Link } from 'react-router-dom';
 import { Swiper, SwiperSlide } from 'swiper/react/swiper-react.js';
@@ -32,23 +32,32 @@ import { useBlockchainContext } from 'providers';
 
 interface HomeInterface {
 	sortType: string
-	selectedTab: number
 	showVIPModal: boolean
 	selectedProgressModal: number
 }
 
-const Home = () => {
+export const Home = () => {
 	// @ts-ignore
 	const theme = useContext(ThemeContext)
 	const [state] = useBlockchainContext();
 
 	const [status, setStatus] = React.useState<HomeInterface>({
 		sortType: "popular",
-		selectedTab: 1,
 		showVIPModal: false,
 		selectedProgressModal: 2
 	})
+
 	const updateStatus = (params: Partial<HomeInterface>) => setStatus({ ...status, ...params })
+
+	const [gamesList, setGamesList] = useState([])
+	useEffect(() => {
+		let tempList = state?.gamesList;
+		if (tempList?.length > 0) {
+			setGamesList(tempList)
+		} else if (gamesList?.length !== 0) {
+			setGamesList([])
+		}
+	}, [state?.gamesList])
 
 	return (
 		<Layout>
@@ -56,34 +65,41 @@ const Home = () => {
 				<div className="backimg">
 					<img src={line} alt="line-back" />
 				</div>
+
 				<div className="container">
 					<div className="row">
 						<div className="col-lg-4 col-sm-12" onClick={() => { updateStatus({ showVIPModal: true }) }}>
 							<h2>Welcome back, <span className='blue'>Loganworld</span></h2>
+
 							<div className="justify middle">
 								<p>Your VIP Progress</p>
 								<p className='blue'>4.10%</p>
 							</div>
+
 							<Progress value={50} />
 							<div className="justify mt3">
 								<div className='grey'>
 									<Icon icon="Star" size={24} />
 								</div>
+
 								<div style={{ color: '#C7B318' }}>
 									<Icon icon="Star" size={24} />
 								</div>
 							</div>
+
 							<div className="justify">
 								<p className='m0 grey'>None</p>
 								<p className='m0 grey'>Bronze</p>
 							</div>
 						</div>
+
 						<div className="col-lg-8 col-sm-12 flex center middle">
 							<img src={casino} alt="casino" className='casino-img' />
 						</div>
 					</div>
 				</div>
 			</StyledAbout>
+
 			<StyledCardPanel>
 				<div className="container">
 					<div className="search-bar mb3">
@@ -94,11 +110,13 @@ const Home = () => {
 							<input type="text" placeholder='Search your game' />
 							<button>VIEW ALL</button>
 						</div>
+
 						<div className="flex middle sort right">
 							<div className="flex middle mr3">
 								<Icon icon="Sort" height={25} size={16} margin={10} marginLeft={10} />
 								<p>Sort By</p>
 							</div>
+
 							<Dropdown
 								selectedKey={status.sortType}
 								values={
@@ -112,247 +130,118 @@ const Home = () => {
 							></Dropdown>
 						</div>
 					</div>
+
 					<Swiper
-						slidesPerView={window.innerWidth / 300}
-						spaceBetween={10}
-						freeMode={true}
-						pagination={{
-							clickable: true
-						}}
-						navigation={true}
-						modules={[FreeMode, Pagination, Autoplay]}
-						className="mySwiper"
 						loop={true}
+						freeMode={true}
+						navigation={true}
+						spaceBetween={10}
+						className="mySwiper"
+						pagination={{ clickable: true }}
+						slidesPerView={window.innerWidth / 300}
+						modules={[FreeMode, Pagination, Autoplay]}
 						autoplay={{
 							delay: 2000,
 							disableOnInteraction: false
 						}}
 					>
-						<SwiperSlide style={{ display: 'flex', justifyContent: 'center', flexDirection: 'row' }}>
-							<Link className="card" to="/">
-								<img src={mine} alt="card" />
-							</Link>
-						</SwiperSlide>
-						<SwiperSlide style={{ display: 'flex', justifyContent: 'center', flexDirection: 'row' }}>
-							<Link className="card" to="/">
-								<img src={hilo} alt="card" />
-							</Link>
-						</SwiperSlide>
-						<SwiperSlide style={{ display: 'flex', justifyContent: 'center', flexDirection: 'row' }}>
-							<Link className="card" to="/">
-								<img src={diamond} alt="card" />
-							</Link>
-						</SwiperSlide>
-						<SwiperSlide style={{ display: 'flex', justifyContent: 'center', flexDirection: 'row' }}>
-							<Link className="card" to="/">
-								<img src={shootout} alt="card" />
-							</Link>
-						</SwiperSlide>
-						<SwiperSlide style={{ display: 'flex', justifyContent: 'center', flexDirection: 'row' }}>
-							<Link className="card" to="/">
-								<img src={limbo} alt="card" />
-							</Link>
-						</SwiperSlide>
+						{gamesList.map((gameInfo, key) => (
+							<SwiperSlide
+								key={key}
+								style={{
+									display: 'flex',
+									justifyContent: 'center',
+									flexDirection: 'row'
+								}}>
+								<Link className="card"
+									to={`/casino/game/${gameInfo.poolAddress}`}
+								>
+									<img alt={gameInfo?.name}
+										src={gameInfo?.gameImageUrl}
+									/>
+								</Link>
+							</SwiperSlide>
+						))}
 					</Swiper>
 				</div>
 			</StyledCardPanel>
-			<StyledBetPanel>
-				<div className="container">
-					<div className="panel">
-						<div className="tab-list">
-							<div className={`tab-menu ${status.selectedTab === 1 ? 'active' : ''}`} onClick={() => { updateStatus({ selectedTab: 1 }) }}>Casino Bets</div>
-							<div className={`tab-menu ${status.selectedTab === 2 ? 'active' : ''}`} onClick={() => { updateStatus({ selectedTab: 2 }) }}>Casino Bets</div>
-							<div className={`tab-menu ${status.selectedTab === 3 ? 'active' : ''}`} onClick={() => { updateStatus({ selectedTab: 3 }) }}>Race Leaderboard</div>
-						</div>
-						<div className="table mt3">
-							<div className="tr th">
-								<div className="td">Game</div>
-								<div className="td">User</div>
-								<div className="td">Time</div>
-								<div className="td">Bet Amount</div>
-								<div className="td">Multiplier</div>
-								<div className="td">Payout</div>
-							</div>
-							<div className="tbody">
-								<div className="tr">
-									<div className="td">Dice</div>
-									<div className="td">KKKKKK</div>
-									<div className="td">2:45 PM</div>
-									<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-									<div className="td">0.00x</div>
-									<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								</div>
-								<div className="tr">
-									<div className="td">Dice</div>
-									<div className="td">KKKKKK</div>
-									<div className="td">2:45 PM</div>
-									<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-									<div className="td">0.00x</div>
-									<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								</div>
-								<div className="tr">
-									<div className="td">Dice</div>
-									<div className="td">KKKKKK</div>
-									<div className="td">2:45 PM</div>
-									<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-									<div className="td">0.00x</div>
-									<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								</div>
-								<div className="tr">
-									<div className="td">Dice</div>
-									<div className="td">KKKKKK</div>
-									<div className="td">2:45 PM</div>
-									<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-									<div className="td">0.00x</div>
-									<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								</div>
-								<div className="tr">
-									<div className="td">Dice</div>
-									<div className="td">KKKKKK</div>
-									<div className="td">2:45 PM</div>
-									<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-									<div className="td">0.00x</div>
-									<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								</div>
-								<div className="tr">
-									<div className="td">Dice</div>
-									<div className="td">KKKKKK</div>
-									<div className="td">2:45 PM</div>
-									<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-									<div className="td">0.00x</div>
-									<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								</div>
-								<div className="tr">
-									<div className="td">Dice</div>
-									<div className="td">KKKKKK</div>
-									<div className="td">2:45 PM</div>
-									<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-									<div className="td">0.00x</div>
-									<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								</div>
-								<div className="tr">
-									<div className="td">Dice</div>
-									<div className="td">KKKKKK</div>
-									<div className="td">2:45 PM</div>
-									<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-									<div className="td">0.00x</div>
-									<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								</div>
-								<div className="tr">
-									<div className="td">Dice</div>
-									<div className="td">KKKKKK</div>
-									<div className="td">2:45 PM</div>
-									<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-									<div className="td">0.00x</div>
-									<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								</div>
-								<div className="tr">
-									<div className="td">Dice</div>
-									<div className="td">KKKKKK</div>
-									<div className="td">2:45 PM</div>
-									<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-									<div className="td">0.00x</div>
-									<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								</div>
-								<div className="tr">
-									<div className="td">Dice</div>
-									<div className="td">KKKKKK</div>
-									<div className="td">2:45 PM</div>
-									<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-									<div className="td">0.00x</div>
-									<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								</div>
-								<div className="tr">
-									<div className="td">Dice</div>
-									<div className="td">KKKKKK</div>
-									<div className="td">2:45 PM</div>
-									<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-									<div className="td">0.00x</div>
-									<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								</div>
-								<div className="tr">
-									<div className="td">Dice</div>
-									<div className="td">KKKKKK</div>
-									<div className="td">2:45 PM</div>
-									<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-									<div className="td">0.00x</div>
-									<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								</div>
-								<div className="tr">
-									<div className="td">Dice</div>
-									<div className="td">KKKKKK</div>
-									<div className="td">2:45 PM</div>
-									<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-									<div className="td">0.00x</div>
-									<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</StyledBetPanel>
+
+			<BetHistorys />
+
 			<Modal onClose={() => { updateStatus({ showVIPModal: false }) }} show={status.showVIPModal} >
 				<div className="flex center mt1">
 					<StyledVIPTab>
 						<div className={`menu ${status.selectedProgressModal === 1 ? 'active' : ''}`} onClick={() => { updateStatus({ selectedProgressModal: 1 }) }}>
 							How it work
 						</div>
+
 						<div className={`menu ${status.selectedProgressModal === 2 ? 'active' : ''}`} onClick={() => { updateStatus({ selectedProgressModal: 2 }) }}>
 							VIP progress
 						</div>
+
 						<div className={`menu ${status.selectedProgressModal === 3 ? 'active' : ''}`} onClick={() => { updateStatus({ selectedProgressModal: 3 }) }}>
 							Daily Bonous
 						</div>
 					</StyledVIPTab>
 				</div>
-				{
-					status.selectedProgressModal === 1 && <>
+
+				{status.selectedProgressModal === 1 && (
+					<>
 						<div style={{ padding: '0 0 0 1rem', borderLeft: '1px solid rgba(255,255,255, 0.3)', position: 'relative' }} className='mt3'>
 							<div style={{ position: 'absolute', left: '-11px', top: '-1px', backgroundColor: theme.modalBg, width: '22px', height: '22px', borderRadius: '50%', border: '1px solid rgba(255,255,255, 0.3)' }}></div>
 							<h4 style={{ color: '#cfcfcf' }} className='m0 '>Step 1</h4>
 							<p style={{ color: '#cfcfcf' }} className='m0 p0 pb3'>Your progress is a sum accumulated through your wager on both our casino and sportsbook. Increasing through the tiers entitles you to bigger rewards and exclusive VIP treatment.</p>
 						</div>
+
 						<div style={{ padding: '0 0 0 1rem', borderLeft: '1px solid rgba(255,255,255, 0.3)', position: 'relative' }}>
 							<div style={{ position: 'absolute', left: '-11px', top: '-1px', backgroundColor: theme.modalBg, width: '22px', height: '22px', borderRadius: '50%', border: '1px solid rgba(255,255,255, 0.3)' }}></div>
 							<h4 style={{ color: '#cfcfcf' }} className='m0 '>Step 2</h4>
 							<p style={{ color: '#cfcfcf' }} className='m0 p0 pb3'>Your progress is a sum accumulated through your wager on both our casino and sportsbook. Increasing through the tiers entitles you to bigger rewards and exclusive VIP treatment.</p>
 						</div>
+
 						<div style={{ padding: '0 0 0 1rem', borderLeft: '1px solid rgba(255,255,255, 0.3)', position: 'relative' }}>
 							<div style={{ position: 'absolute', left: '-11px', top: '-1px', backgroundColor: theme.modalBg, width: '22px', height: '22px', borderRadius: '50%', border: '1px solid rgba(255,255,255, 0.3)' }}></div>
 							<h4 style={{ color: '#cfcfcf' }} className='m0'>Step 3</h4>
 							<p style={{ color: '#cfcfcf' }} className='m0 p0 mb5'>Your progress is a sum accumulated through your wager on both our casino and sportsbook. Increasing through the tiers entitles you to bigger rewards and exclusive VIP treatment.</p>
 						</div>
 					</>
-				}
-				{
-					status.selectedProgressModal === 2 && <>
+				)}
+
+				{status.selectedProgressModal === 2 && (
+					<>
 						<div className="flex center mt1">
 							<img src={vip} alt="vip" style={{ width: '250px', objectFit: 'cover' }} />
 						</div>
+
 						<div className="justify middle">
 							<p className='m0'>Your VIP Progress</p>
 							<p className='blue m0'>4.10%</p>
 						</div>
+
 						<Progress value={50} />
 						<div className="justify mt3">
 							<div className='grey'>
 								<Icon icon="Star" size={24} />
 							</div>
+
 							<div style={{ color: '#C7B318' }}>
 								<Icon icon="Star" size={24} />
 							</div>
 						</div>
+
 						<div className="justify">
 							<p className='m0 grey'>None</p>
 							<p className='m0 grey'>Bronze</p>
 						</div>
+
 						<p style={{ color: '#cfcfcf' }}>
 							Your progress is a sum accumulated through your wager on both our casino and sportsbook. Increasing through the tiers entitles you to bigger rewards and exclusive VIP treatment.
 						</p>
 					</>
-				}
-				{
-					status.selectedProgressModal === 3 && <>
+				)}
+
+				{status.selectedProgressModal === 3 && (
+					<>
 						<StyledBonusPanel className='mt3'>
 							<div className="header">
 								<div className="flex middle center">
@@ -361,6 +250,7 @@ const Home = () => {
 										<img src={star} alt="star" style={{ width: '30px', margin: '2px' }} />
 										<img src={star} alt="star" style={{ width: '30px', margin: '2px' }} />
 									</div>
+
 									<img src={bonus} alt="bonus" style={{ width: '150px', height: '100px', objectFit: 'cover' }} />
 									<div className="flex wrap right">
 										<img src={star} alt="star" style={{ width: '30px', margin: '2px' }} />
@@ -369,6 +259,7 @@ const Home = () => {
 									</div>
 								</div>
 							</div>
+
 							<div className="card-panel">
 								<div className="card">
 									<p>1 Day</p>
@@ -377,6 +268,7 @@ const Home = () => {
 									</div>
 									<div className="bonus" style={{ backgroundImage: ` url(${button})`, backgroundSize: '100% 100%' }}>100</div>
 								</div>
+
 								<div className="card">
 									<p>2 Day</p>
 									<div className="diamond">
@@ -384,6 +276,7 @@ const Home = () => {
 									</div>
 									<div className="bonus" style={{ backgroundImage: ` url(${button})`, backgroundSize: '100% 100%' }}>200</div>
 								</div>
+
 								<div className="card">
 									<p>3 Day</p>
 									<div className="diamond">
@@ -391,6 +284,7 @@ const Home = () => {
 									</div>
 									<div className="bonus" style={{ backgroundImage: ` url(${button})`, backgroundSize: '100% 100%' }}>300</div>
 								</div>
+
 								<div className="card">
 									<p>4 Day</p>
 									<div className="diamond">
@@ -398,6 +292,7 @@ const Home = () => {
 									</div>
 									<div className="bonus" style={{ backgroundImage: ` url(${button})`, backgroundSize: '100% 100%' }}>400</div>
 								</div>
+
 								<div className="card">
 									<p>5 Day</p>
 									<div className="diamond">
@@ -408,13 +303,182 @@ const Home = () => {
 							</div>
 						</StyledBonusPanel>
 					</>
-				}
+				)}
 			</Modal>
 		</Layout>
 	)
 }
 
-export default Home;
+export const BetHistorys = () => {
+	const [activeTap, setActiveTap] = useState<number>(1)
+
+	return (
+		<StyledBetPanel>
+			<div className="container">
+				<div className="panel">
+					<div className="tab-list">
+						<div onClick={() => { setActiveTap(1) }}
+							className={`tab-menu ${activeTap === 1 ? 'active' : ''}`}
+						>
+							Casino Bets
+						</div>
+
+						<div onClick={() => { setActiveTap(2) }}
+							className={`tab-menu ${activeTap === 2 ? 'active' : ''}`}
+						>
+							Casino Bets
+						</div>
+
+						<div onClick={() => { setActiveTap(3) }}
+							className={`tab-menu ${activeTap === 3 ? 'active' : ''}`}
+						>
+							Race Leaderboard
+						</div>
+					</div>
+
+					<div className="table mt3">
+						<div className="tr th">
+							<div className="td">Game</div>
+							<div className="td">User</div>
+							<div className="td">Time</div>
+							<div className="td">Bet Amount</div>
+							<div className="td">Multiplier</div>
+							<div className="td">Payout</div>
+						</div>
+
+						<div className="tbody">
+							<div className="tr">
+								<div className="td">Dice</div>
+								<div className="td">KKKKKK</div>
+								<div className="td">2:45 PM</div>
+								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+								<div className="td">0.00x</div>
+								<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+							</div>
+
+							<div className="tr">
+								<div className="td">Dice</div>
+								<div className="td">KKKKKK</div>
+								<div className="td">2:45 PM</div>
+								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+								<div className="td">0.00x</div>
+								<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+							</div>
+
+							<div className="tr">
+								<div className="td">Dice</div>
+								<div className="td">KKKKKK</div>
+								<div className="td">2:45 PM</div>
+								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+								<div className="td">0.00x</div>
+								<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+							</div>
+
+							<div className="tr">
+								<div className="td">Dice</div>
+								<div className="td">KKKKKK</div>
+								<div className="td">2:45 PM</div>
+								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+								<div className="td">0.00x</div>
+								<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+							</div>
+
+							<div className="tr">
+								<div className="td">Dice</div>
+								<div className="td">KKKKKK</div>
+								<div className="td">2:45 PM</div>
+								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+								<div className="td">0.00x</div>
+								<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+							</div>
+
+							<div className="tr">
+								<div className="td">Dice</div>
+								<div className="td">KKKKKK</div>
+								<div className="td">2:45 PM</div>
+								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+								<div className="td">0.00x</div>
+								<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+							</div>
+
+							<div className="tr">
+								<div className="td">Dice</div>
+								<div className="td">KKKKKK</div>
+								<div className="td">2:45 PM</div>
+								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+								<div className="td">0.00x</div>
+								<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+							</div>
+
+							<div className="tr">
+								<div className="td">Dice</div>
+								<div className="td">KKKKKK</div>
+								<div className="td">2:45 PM</div>
+								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+								<div className="td">0.00x</div>
+								<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+							</div>
+
+							<div className="tr">
+								<div className="td">Dice</div>
+								<div className="td">KKKKKK</div>
+								<div className="td">2:45 PM</div>
+								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+								<div className="td">0.00x</div>
+								<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+							</div>
+
+							<div className="tr">
+								<div className="td">Dice</div>
+								<div className="td">KKKKKK</div>
+								<div className="td">2:45 PM</div>
+								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+								<div className="td">0.00x</div>
+								<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+							</div>
+
+							<div className="tr">
+								<div className="td">Dice</div>
+								<div className="td">KKKKKK</div>
+								<div className="td">2:45 PM</div>
+								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+								<div className="td">0.00x</div>
+								<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+							</div>
+
+							<div className="tr">
+								<div className="td">Dice</div>
+								<div className="td">KKKKKK</div>
+								<div className="td">2:45 PM</div>
+								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+								<div className="td">0.00x</div>
+								<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+							</div>
+
+							<div className="tr">
+								<div className="td">Dice</div>
+								<div className="td">KKKKKK</div>
+								<div className="td">2:45 PM</div>
+								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+								<div className="td">0.00x</div>
+								<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+							</div>
+
+							<div className="tr">
+								<div className="td">Dice</div>
+								<div className="td">KKKKKK</div>
+								<div className="td">2:45 PM</div>
+								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+								<div className="td">0.00x</div>
+								<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</StyledBetPanel>
+	)
+}
 
 const StyledBonusPanel = styled.div`
 	border-radius: 2rem;

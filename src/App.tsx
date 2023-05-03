@@ -4,12 +4,13 @@ import { NotificationContainer } from 'react-notifications';
 import 'react-notifications/lib/notifications.css';
 import './assets/style/index.scss'
 
-import Home from './pages/Home';
 import Farm from './pages/Farm';
+import { Home } from './pages/Home';
 import Affiliate from './pages/Affiliate';
 import Loading from './components/Loading';
 import FarmDetail from './pages/FarmDetail';
 import { useBlockchainContext } from 'providers';
+import { GamePage } from './pages/gamePage';
 
 
 function App() {
@@ -20,14 +21,23 @@ function App() {
 	return (
 		<BrowserRouter>
 			<Switch>
-				<Route exact path="/" component={Home}></Route>
-				<Route exact path="/farm" component={Farm}></Route>
-				<Route exact path="/farm-detail" component={FarmDetail}></Route>
-				<Route exact path="/affiliate" component={Affiliate}></Route>
-				<Route exact path="*" component={Home}></Route>
+				<Route exact path="/" component={Home} />
+				<Route exact path="/farm" component={Farm} />
+				<Route exact path="/farm-detail/:poolAddress" component={FarmDetail} />
+				<Route exact path="/affiliate" component={Affiliate} />
+				<Route exact path="/casino/game/:poolAddress" component={GamePage} />
+				<Route exact path="*" component={Home} />
 			</Switch>
+
 			<NotificationContainer />
-			<Loading width={150} height={150} color={"white"} opacity={0.7} show={!!loading} />
+
+			<Loading
+				width={150}
+				height={150}
+				opacity={0.7}
+				color={"white"}
+				show={!!loading}
+			/>
 		</BrowserRouter>
 	)
 }

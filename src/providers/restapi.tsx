@@ -1,8 +1,8 @@
 import axios from "axios";
 import { tips } from '../util'
+import config from '../config.json'
 
-const isLocal = true;
-axios.defaults.baseURL = !isLocal ? "https://app.cbetworld.com" : "http://localhost:5001";
+axios.defaults.baseURL = config.REACT_APP_PROXY;
 
 export const restApi = {
   // auth api
@@ -18,10 +18,62 @@ export const restApi = {
 
   login: async (params?: { sign: string, address: string }): Promise<any> => {
     try {
+      console.log(params)
       const result = await axios.post('/api/login', params)
+
+      console.log(result)
       return result?.data;
     } catch (error) {
       tips("error", "Server error");
+      return null;
+    }
+  },
+
+  getUserInfo: async (authToken: string) => {
+    try {
+      const result = await axios.post('/api/users/getUserInfo', {}, {
+        headers: { "authorization": authToken }
+      })
+
+      const data = result?.data
+      if (!data?.status) {
+        tips("error", data.message || "Server error");
+      }
+
+      return result?.data;
+    } catch (error) {
+      tips("error", "Server error");
+      return null;
+    }
+  },
+
+  // get games list api
+  getGamesList: async () => {
+    try {
+      const result = await axios.post('/api/games/getgamelist')
+      return result?.data;
+    } catch (error) {
+      tips("error", "Server error");
+      return null;
+    }
+  },
+
+  withdrawRequest: async (withdrawData: any, authToken: string) => {
+    try {
+      const result = await axios.post('/api/users/savewithdrawamount', withdrawData, {
+        headers: { "authorization": authToken }
+      })
+
+      const data = result?.data
+      if (!!data?.status) {
+        tips("success", 'Withdraw request success');
+      } else if (data.message) {
+        tips("error", data.message);
+      }
+
+      return data;
+    } catch (error) {
+      tips("error", "Withdraw request failed");
       return null;
     }
   }

@@ -1,104 +1,253 @@
-import React, { useContext } from 'react'
-import styled, { ThemeContext } from 'styled-components'
-import Layout from '../components/Layout/Layout'
-import Icon from '../components/Icon';
+import React, { useContext, useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import styled, { ThemeContext } from 'styled-components';
+
 import "swiper/swiper.min.css";
+import '../assets/style/slider.css';
 import "swiper/modules/free-mode/free-mode.min.css";
 import "swiper/modules/pagination/pagination.min.css";
-import '../assets/style/slider.css'
 
-import line from '../assets/img/backline.webp'
-import mine from '../assets/img/mine.webp'
+import { tips } from '../util';
+import Icon from '../components/Icon';
+import { useBlockchainContext } from 'providers';
+import Layout from '../components/Layout/Layout';
+import line from '../assets/img/backline.webp';
 
 
 interface FarmDetailInterface {
 	selectedTab: number
 }
 
+interface StakeInfo {
+	amount: number,
+	totalStake: number,
+	myBalance: number,
+	poolBalance: number,
+}
+
+const initStakeInfo = {
+	amount: 0,
+	totalStake: 0,
+	myBalance: 0,
+	poolBalance: 0,
+}
+
 const FarmDetail = () => {
 	// @ts-ignore
 	const theme = useContext(ThemeContext)
-
-	const [status, setStatus] = React.useState<FarmDetailInterface>({
-		selectedTab: 1
-	})
+	const [status, setStatus] = React.useState<FarmDetailInterface>({ selectedTab: 1 })
 	const updateStatus = (params: Partial<FarmDetailInterface>) => setStatus({ ...status, ...params })
-	
+
+	let { poolAddress } = useParams<any>();
+	const [gameInfo, setGameInfo] = useState<any>(null)
+	const [state, { staking, getTotalStake }] = useBlockchainContext();
+
+	useEffect(() => {
+		if (!!gameInfo) return;
+		let tempList = state?.gamesList;
+
+		if (tempList?.length > 0) {
+			const checkGame = tempList.find((list: any) => {
+				return list.poolAddress === poolAddress
+			});
+
+			if (!!checkGame) setGameInfo(checkGame)
+		}
+	}, [state?.gamesList])
+
+	const [stakeInfo, setStakeInfo] = useState<StakeInfo>(initStakeInfo)
+	useEffect(() => {
+		if (!gameInfo) return;
+
+		(async () => {
+			let tempInfo = await getTotalStake(poolAddress)
+			setStakeInfo(tempInfo)
+		})()
+	}, [gameInfo])
+
+	const poolAddrCopy = () => {
+		if (!poolAddress) return;
+
+		const clipboard = window.navigator.clipboard
+		clipboard.writeText(poolAddress).then(function () {
+			tips('success', 'pooladdress copied')
+		}, function () {
+			tips('error', 'pooladdress copy failed')
+		});
+	}
+
+	const [stakeAmount, setStakeAmount] = useState<any>(0)
+	const [withDrawAmount, setWithDrawAmount] = useState<any>(0)
+
+	const stakeFunc = async () => {
+		let balance = Number(stakeAmount) || 0;
+
+		if (!balance || balance < 0) {
+			tips("error", "balance error");
+			return;
+		}
+
+		const result = await staking(poolAddress, balance);
+		console.log(result)
+	}
+
+	const withdraw = () => {
+		let balance = Number(withDrawAmount) || 0;
+
+		if (!balance || balance < 0) {
+			tips("error", "balance error");
+			return;
+		}
+
+		console.log(balance)
+	}
+
 	return (
 		<Layout>
-			<StyledFarmPanel>
-				<div className="backimg" style={{zIndex: -1}}>
-					<img src= {line} alt="line-back" />
-				</div>
-				<div className="container">
-					<h1>Stacking game</h1>
-					<StyledPanel style={{zIndex: 100}}>
-						<div className="row">
-							<div className="col-lg-3 col-md-6 col-sm-12">
-								<div className="flex center">
-									<img src= {mine} alt="img" />
-								</div>
-							</div>
-							<div className="col-lg-9 col-md-6 col-sm-12">
-								<div className="row">
-									<div className="col-lg-6 col-sm-12">
-										<p>Game Address</p>
-										<div className="flex blue middle" >
-											<p className='blue m0'>0x3983453453455345345345</p>
-											<div className='pointer'><Icon icon = "Copy" marginLeft={12} height={20} /></div>
-										</div>
-									</div>
-									<div className="col-lg-6 col-sm-12">
-										<p>Name</p>
-										<p className='m0'>Loganworld</p>
+			{!!gameInfo && (
+				<StyledFarmPanel>
+					<div className="backimg" style={{ zIndex: -1 }}>
+						<img src={line} alt="line-back" />
+					</div>
+
+					<div className="container">
+						<h1>Stacking game</h1>
+
+						<StyledPanel style={{ zIndex: 100 }}>
+							<div className="row">
+								<div className="col-lg-3 col-md-6 col-sm-12">
+									<div className="flex center">
+										<img alt={gameInfo?.name}
+											src={gameInfo?.gameImageUrl}
+										/>
 									</div>
 								</div>
-								<div className="hr"></div>
-								<div className="row">
-									<div className="col-lg-3 col-6">
-										<p>Staking amount</p>
-										<p className='m0'>0 CBT</p>
-									</div>
-									<div className="col-lg-3 col-6">
-										<p>Total Stack</p>
-										<p className='m0'>0 CBT</p>
-									</div>
-									<div className="col-lg-3 col-6">
-										<p>Pool Balance</p>
-										<p className='m0'>0 CBT</p>
-									</div>
-									<div className="col-lg-3 col-6">
-										<p>My Balance</p>
-										<p className='m0'>0 CBT</p>
-									</div>
-								</div>
-								<div className="row mt5">
-									<div className="col-lg-6 col-sm-12">
-										<div style={{borderRadius: '1rem', backgroundColor: '#0d2a43', padding: '1rem'}}>
-											<div className="flex">
-												<StyledVIPTab>
-													<div className={`menu ${status.selectedTab === 1 ? 'active' : ''}`} onClick={() => {updateStatus({selectedTab: 1})}}>
-														Manual
-													</div>
-													<div className={`menu ${status.selectedTab === 2 ? 'active' : ''}`} onClick={() => {updateStatus({selectedTab: 2})}}>
-														Auto
-													</div>
-												</StyledVIPTab>
-											</div>
-											<div className="flex middle mt3">
-												<div style={{width: '100%'}}>
-													<input type="text" style = {{border: '1px solid ' + theme.borderColor, width: '100%'}}/>
+
+								<div className="col-lg-9 col-md-6 col-sm-12">
+									<div className="row">
+										<div className="col-lg-6 col-sm-12">
+											<p>Game Address</p>
+
+											<div className="flex blue middle" >
+												<p className='blue m0'>{gameInfo?.poolAddress.slice(0, 20)}</p>
+
+												<div className='pointer' onClick={poolAddrCopy}>
+													<Icon icon="Copy" marginLeft={12} height={20} />
 												</div>
-												<button className="btn ml2" style={{backgroundColor: '#1F8A00'}}>Stacking</button>
+											</div>
+										</div>
+
+										<div className="col-lg-6 col-sm-12">
+											<p>Name</p>
+											<p className='m0'>{gameInfo?.name}</p>
+										</div>
+									</div>
+
+									<div className="hr"></div>
+
+									<div className="row">
+										<div className="col-lg-3 col-6">
+											<p>Staking amount</p>
+											<p className='m0'>
+												{stakeInfo.amount} CBT
+											</p>
+										</div>
+
+										<div className="col-lg-3 col-6">
+											<p>Total Stake</p>
+											<p className='m0'>
+												{stakeInfo.totalStake} CBT
+											</p>
+										</div>
+
+										<div className="col-lg-3 col-6">
+											<p>Pool Balance</p>
+											<p className='m0'>
+												{stakeInfo.poolBalance} CBT
+											</p>
+										</div>
+
+										<div className="col-lg-3 col-6">
+											<p>My Balance</p>
+											<p className='m0'>
+												{stakeInfo.myBalance} CBT
+											</p>
+										</div>
+									</div>
+
+									<div className="row mt5">
+										<div className="col-lg-6 col-sm-12">
+											<div
+												style={{
+													borderRadius: '1rem',
+													backgroundColor: '#0d2a43',
+													padding: '1rem'
+												}}
+											>
+												<div className="flex">
+													<StyledVIPTab>
+														<div onClick={() => { updateStatus({ selectedTab: 1 }) }}
+															className={`menu ${status.selectedTab === 1 ? 'active' : ''}`}
+														>
+															Stake
+														</div>
+
+														<div onClick={() => { updateStatus({ selectedTab: 2 }) }}
+															className={`menu ${status.selectedTab === 2 ? 'active' : ''}`}
+														>
+															Withdraw
+														</div>
+													</StyledVIPTab>
+												</div>
+
+												{status.selectedTab === 1 && (
+													<div className="flex middle mt3">
+														<div style={{ width: '100%' }}>
+															<input type="number"
+																value={stakeAmount}
+																onChange={({ target }) => { setStakeAmount(target.value) }}
+																style={{ border: '1px solid ' + theme.borderColor, width: '100%' }}
+															/>
+														</div>
+
+														<button
+															onClick={stakeFunc}
+															className="btn ml2"
+															style={{ backgroundColor: '#1F8A00' }}
+														>
+															Stake
+														</button>
+													</div>
+												)}
+
+												{status.selectedTab === 2 && (
+													<div className="flex middle mt3">
+														<div style={{ width: '100%' }}>
+															<input type="number"
+																value={withDrawAmount}
+																onChange={({ target }) => { setWithDrawAmount(target.value) }}
+																style={{ border: '1px solid ' + theme.borderColor, width: '100%' }}
+															/>
+														</div>
+
+														<button
+															onClick={withdraw}
+															className="btn ml2"
+															style={{ backgroundColor: '#1F8A00' }}
+														>
+															Withdraw
+														</button>
+													</div>
+												)}
 											</div>
 										</div>
 									</div>
 								</div>
 							</div>
-						</div>
-					</StyledPanel>
-				</div>
-			</StyledFarmPanel>
+						</StyledPanel>
+					</div>
+				</StyledFarmPanel>
+			)}
 		</Layout>
 	)
 }

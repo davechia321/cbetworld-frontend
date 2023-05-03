@@ -14,9 +14,9 @@ const Sidebar = () => {
         </Link>
         <Link className="menu" to = "/farm"> 
             <div className="icon" >
-                <Icon icon="Sport" size={20}/>
+                <Icon icon="Stake" size={20}/>
             </div>
-            <p className='p0 m0'>Sport</p>
+            <p className='p0 m0'>Stake</p>
         </Link>
         <Link className="menu" to = "/promotion">
             <div className="icon" >
@@ -26,7 +26,7 @@ const Sidebar = () => {
         </Link>
         <Link className="menu" to = "/affiliate">
             <div className="icon" >
-                <Icon icon="Sport" size={20}/>
+                <Icon icon="Stake" size={20}/>
             </div>
             <p className='p0 m0'>Sponsership</p>
         </Link>

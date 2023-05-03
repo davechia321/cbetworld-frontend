@@ -1,0 +1,56 @@
+.gamepage-wrapper {
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  background: #081623;
+  position: relative;
+
+  .jump-section {
+    gap: 5px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    position: absolute;
+    right: 50px;
+    top: 20px;
+
+    .fullscreen {
+      cursor: pointer;
+
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+
+    a {
+      display: flex;
+
+      svg {
+        color: #ffffff;
+      }
+
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+  }
+
+  .gamePanel-container {
+    width: 100%;
+  }
+
+  @media (max-width: 768px) {
+    padding: 3rem 8px;
+
+    .jump-section {
+      right: 10px;
+    }
+  }
+}
+
+iframe {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  border: unset;
+}
