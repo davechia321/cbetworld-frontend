@@ -6,42 +6,47 @@ import styled, { ThemeContext } from 'styled-components'
 const Sidebar = () => {
     const theme = useContext(ThemeContext)
     return <StyledSidebar>
-        <Link className="menu" to = "/casino">
+        <Link className="menu" to="/casino">
             <div className="icon" >
-                <Icon icon="Casino" size={20}/>
+                <Icon icon="Casino" size={20} />
             </div>
             <p className='p0 m0'>Casino</p>
         </Link>
-        <Link className="menu" to = "/farm"> 
+
+        <Link className="menu" to="/farm">
             <div className="icon" >
-                <Icon icon="Stake" size={20}/>
+                <Icon icon="Stake" size={20} />
             </div>
             <p className='p0 m0'>Stake</p>
         </Link>
-        <Link className="menu" to = "/promotion">
+
+        <Link className="menu" to="/promotion">
             <div className="icon" >
-                <Icon icon="Promotion" size={17} height={20}/>
+                <Icon icon="Promotion" size={17} height={20} />
             </div>
             <p className='p0 m0'>Promotions</p>
         </Link>
-        <Link className="menu" to = "/affiliate">
+
+        {/* <Link className="menu" to="/affiliate">
             <div className="icon" >
-                <Icon icon="Stake" size={20}/>
+                <Icon icon="Stake" size={20} />
             </div>
             <p className='p0 m0'>Sponsership</p>
         </Link>
-        <Link className="menu" to = "/blog">
+
+        <Link className="menu" to="/blog">
             <div className="icon" >
-                <Icon icon="Blog" size={20}/>
+                <Icon icon="Blog" size={20} />
             </div>
             <p className='p0 m0'>Blog</p>
         </Link>
-        <Link className="menu" to = "/support">
+
+        <Link className="menu" to="/support">
             <div className="icon" >
-                <Icon icon="Support" size={20}/>
+                <Icon icon="Support" size={20} />
             </div>
             <p className="p0 m0">Live Support</p>
-        </Link>
+        </Link> */}
     </StyledSidebar>
 }
 

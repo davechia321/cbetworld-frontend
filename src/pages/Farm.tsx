@@ -13,17 +13,13 @@ import Layout from '../components/Layout/Layout';
 import { useBlockchainContext } from 'providers';
 import line from '../assets/img/backline.webp'
 
-interface FarmInterface {
-}
 
 const Farm = () => {
 	// @ts-ignore
 	const theme = useContext(ThemeContext)
-	const [status, setStatus] = React.useState<FarmInterface>({})
-	const updateStatus = (params: Partial<FarmInterface>) => setStatus({ ...status, ...params })
-
 	const [state] = useBlockchainContext();
 	const [gamesList, setGamesList] = useState([])
+	const [totalStake, setTotalStake] = useState<number>(0)
 
 	useEffect(() => {
 		let tempList = state?.gamesList;
@@ -35,8 +31,16 @@ const Farm = () => {
 	}, [state?.gamesList])
 
 	useEffect(() => {
-		console.log(gamesList)
-	}, [gamesList])
+		let poolKeys = Object.keys(state.stakePools)
+		let total = poolKeys.reduce((total, key) => {
+			let poolInfo = state.stakePools[key]
+			return total + poolInfo.total
+		}, 0)
+
+		if (totalStake !== total) {
+			setTotalStake(total)
+		}
+	}, [state.stakePools])
 
 	return (
 		<Layout>
@@ -57,7 +61,7 @@ const Farm = () => {
 							</h4>
 
 							<h4 style={{ color: 'white', backgroundColor: theme.dropdown, padding: '1rem 1.2rem', borderRadius: '0 8px 8px 0' }}>
-								0.00 <span className='blue'>CBT</span>
+								{totalStake.toFixed(2)} <span className='blue'>CBT</span>
 							</h4>
 						</div>
 					</div>
@@ -92,6 +96,7 @@ const Farm = () => {
 								>
 									<img alt={gameInfo?.name}
 										src={gameInfo?.gameImageUrl}
+										className='casino-game-logo'
 									/>
 								</Link>
 							</SwiperSlide>

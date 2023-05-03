@@ -1,8 +1,10 @@
 import React from 'react';
 import { BrowserRouter, Switch, Route } from 'react-router-dom'
 import { NotificationContainer } from 'react-notifications';
-import 'react-notifications/lib/notifications.css';
+
 import './assets/style/index.scss'
+import './assets/style/global.scss'
+import 'react-notifications/lib/notifications.css';
 
 import Farm from './pages/Farm';
 import { Home } from './pages/Home';

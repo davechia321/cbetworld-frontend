@@ -15,20 +15,31 @@ declare interface ResultType {
 }
 
 interface StoreType {
-    updated:        number
-    loading?:       boolean
-    currentAccountMail:    string
-    currentAccountName:    string
+    updated: number
+    loading?: boolean
+    currentAccountMail: string
+    currentAccountName: string
     currentAccountAddress: string
-    token:          string
-    logined:        boolean
-	lasttime:		number
+    token: string
+    logined: boolean
+    lasttime: number
 }
 
 
 interface useStoreTypes extends StoreType {
     update(payload: { [key: string]: string | number | boolean | PendingTypes | TxTypes | CoinTypes })
     call(url: string, params?: any, headerParams?: any): Promise<ServerResponse | null>
+}
+
+interface StakingPoolInfo {
+    stakingAmount: number
+    total: number
+    poolBalance: number
+    symbol: any
+}
+
+interface StakingPoolInfos {
+    [key]: StakingPoolInfo
 }
 
 declare module 'react-notifications';

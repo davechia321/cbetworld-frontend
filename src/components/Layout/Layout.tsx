@@ -6,28 +6,30 @@ import Sidebar from './Sidebar';
 
 
 
-const Layout = ({children }: any) => {
+const Layout = ({ children }: any) => {
 	// @ts-ignore
-	
+
 	return (
 		<StyledMain>
-            <Header />
+			<Header />
+
 			<StyledBody>
 				<Sidebar />
 				<div className='body'>
 					{children}
-            		<Footer />
+					<Footer />
 				</div>
 			</StyledBody>
-        </StyledMain>
-	) 
+		</StyledMain>
+	)
 };
- 
+
 export default Layout;
 
 const StyledBody = styled.div`
-    padding-top: 80px;
-    min-height: 100vh;
+	padding-top: 80px;
+	min-height: 100vh;
+
 	.body {
 		margin-left: 250px;
 		width: calc(100vw - 250px);
@@ -40,18 +42,22 @@ const StyledBody = styled.div`
 			width: 100vw;
 		}
 	}
+
 	.blue {
 		color: ${({ theme }) => (theme.bluetext)};
 	}
+
 	.grey {
 		color: ${({ theme }) => (theme.grey)};
 	}
 `
 
 const StyledMain = styled.div`
-	background-color:  ${({ theme }) => (theme.background)};
-	color:  ${({ theme }) => (theme.text)};
 	display: flex;
-	min-height: 100vh;
+	height: 100vh;
 	flex-direction: row;
+	color:  ${({ theme }) => (theme.text)};
+	background-color:  ${({ theme }) => (theme.background)};
+	overflow-x: hidden;
+	overflow-y: auto;
 `

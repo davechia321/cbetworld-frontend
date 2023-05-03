@@ -158,6 +158,7 @@ export const Home = () => {
 								>
 									<img alt={gameInfo?.name}
 										src={gameInfo?.gameImageUrl}
+										className='casino-game-logo'
 									/>
 								</Link>
 							</SwiperSlide>

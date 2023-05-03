@@ -19,16 +19,16 @@ interface FarmDetailInterface {
 }
 
 interface StakeInfo {
-	amount: number,
-	totalStake: number,
-	myBalance: number,
-	poolBalance: number,
+	total: number
+	symbol: string
+	stakingAmount: number
+	poolBalance: number
 }
 
 const initStakeInfo = {
-	amount: 0,
-	totalStake: 0,
-	myBalance: 0,
+	total: 0,
+	symbol: '',
+	stakingAmount: 0,
 	poolBalance: 0,
 }
 
@@ -40,7 +40,7 @@ const FarmDetail = () => {
 
 	let { poolAddress } = useParams<any>();
 	const [gameInfo, setGameInfo] = useState<any>(null)
-	const [state, { staking, getTotalStake }] = useBlockchainContext();
+	const [state, { staking, getStakingPoolInfo, unStaking }] = useBlockchainContext();
 
 	useEffect(() => {
 		if (!!gameInfo) return;
@@ -58,12 +58,12 @@ const FarmDetail = () => {
 	const [stakeInfo, setStakeInfo] = useState<StakeInfo>(initStakeInfo)
 	useEffect(() => {
 		if (!gameInfo) return;
+		let poolInfo = state.stakePools[poolAddress]
 
-		(async () => {
-			let tempInfo = await getTotalStake(poolAddress)
-			setStakeInfo(tempInfo)
-		})()
-	}, [gameInfo])
+		if (!!poolInfo) {
+			setStakeInfo(poolInfo)
+		}
+	}, [state.stakePools, gameInfo])
 
 	const poolAddrCopy = () => {
 		if (!poolAddress) return;
@@ -77,29 +77,43 @@ const FarmDetail = () => {
 	}
 
 	const [stakeAmount, setStakeAmount] = useState<any>(0)
-	const [withDrawAmount, setWithDrawAmount] = useState<any>(0)
+	const [unStakeAmount, setUnStakeAmount] = useState<any>(0)
 
 	const stakeFunc = async () => {
 		let balance = Number(stakeAmount) || 0;
-
 		if (!balance || balance < 0) {
-			tips("error", "balance error");
+			tips("error", "Please Input Amount");
 			return;
 		}
 
 		const result = await staking(poolAddress, balance);
+		if (result) {
+			setStakeAmount(0)
+			getStakingPoolInfo(poolAddress)
+		}
+
 		console.log(result)
 	}
 
-	const withdraw = () => {
-		let balance = Number(withDrawAmount) || 0;
-
+	const unStakeFunc = async () => {
+		let balance = Number(unStakeAmount) || 0;
 		if (!balance || balance < 0) {
-			tips("error", "balance error");
+			tips("error", "Please Input Amount");
 			return;
 		}
 
-		console.log(balance)
+		if (balance > stakeInfo.stakingAmount) {
+			tips("error", "unStake : insufficent balance");
+			return;
+		}
+
+		const result = await unStaking(poolAddress, balance);
+		if (result) {
+			setUnStakeAmount(0)
+			getStakingPoolInfo(poolAddress)
+		}
+
+		console.log(result)
 	}
 
 	return (
@@ -119,6 +133,7 @@ const FarmDetail = () => {
 									<div className="flex center">
 										<img alt={gameInfo?.name}
 											src={gameInfo?.gameImageUrl}
+											style={{ maxWidth: '100%' }}
 										/>
 									</div>
 								</div>
@@ -149,28 +164,28 @@ const FarmDetail = () => {
 										<div className="col-lg-3 col-6">
 											<p>Staking amount</p>
 											<p className='m0'>
-												{stakeInfo.amount} CBT
+												{stakeInfo.stakingAmount.toFixed(2)} CBC
 											</p>
 										</div>
 
 										<div className="col-lg-3 col-6">
 											<p>Total Stake</p>
 											<p className='m0'>
-												{stakeInfo.totalStake} CBT
+												{stakeInfo.total.toFixed(2)} CBC
 											</p>
 										</div>
 
 										<div className="col-lg-3 col-6">
 											<p>Pool Balance</p>
 											<p className='m0'>
-												{stakeInfo.poolBalance} CBT
+												{stakeInfo.poolBalance.toFixed(2)} CBC
 											</p>
 										</div>
 
 										<div className="col-lg-3 col-6">
 											<p>My Balance</p>
 											<p className='m0'>
-												{stakeInfo.myBalance} CBT
+												{state.amount.toFixed(2)} CBC
 											</p>
 										</div>
 									</div>
@@ -195,7 +210,7 @@ const FarmDetail = () => {
 														<div onClick={() => { updateStatus({ selectedTab: 2 }) }}
 															className={`menu ${status.selectedTab === 2 ? 'active' : ''}`}
 														>
-															Withdraw
+															UnStake
 														</div>
 													</StyledVIPTab>
 												</div>
@@ -224,18 +239,18 @@ const FarmDetail = () => {
 													<div className="flex middle mt3">
 														<div style={{ width: '100%' }}>
 															<input type="number"
-																value={withDrawAmount}
-																onChange={({ target }) => { setWithDrawAmount(target.value) }}
+																value={unStakeAmount}
+																onChange={({ target }) => { setUnStakeAmount(target.value) }}
 																style={{ border: '1px solid ' + theme.borderColor, width: '100%' }}
 															/>
 														</div>
 
 														<button
-															onClick={withdraw}
+															onClick={unStakeFunc}
 															className="btn ml2"
 															style={{ backgroundColor: '#1F8A00' }}
 														>
-															Withdraw
+															UnStake
 														</button>
 													</div>
 												)}

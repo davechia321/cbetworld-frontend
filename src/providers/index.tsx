@@ -4,15 +4,17 @@ import { createContext, useContext, useReducer, useMemo, useEffect, } from "reac
 
 import config from '../config.json';
 import { restApi } from "./restapi";
-import { Now, tips, toBigNum } from "../util";
 import { makeStakingContract } from "../blockchain";
 import { getCTokenBalance } from "../blockchain/service";
+import { Now, tips, toBigNum, fromBigNum } from "../util";
 import { ctokenTreasury, ctokenContract } from "../blockchain";
 
 // create context
 const BlockchainContext = createContext<any>({});
 const appKey = config.REACT_APP_PROXY + '-frontEnd.config'
+
 let interval = null
+let tempStakePools = {}
 
 function reducer(state: any, { type, payload }: any) {
   return { ...state, [type]: payload, };
@@ -21,10 +23,11 @@ function reducer(state: any, { type, payload }: any) {
 const INIT_STATE: {
   amount: number
   balance: number,
-  signer: any,
-  provider: any,
+  signer: string | null,
   account: string | null,
+  provider: any,
   gamesList: any,
+  stakePools: StakingPoolInfos
 
   authInfo: {
     account: string
@@ -43,6 +46,7 @@ const INIT_STATE: {
   provider: null,
   account: null,
   gamesList: [],
+  stakePools: {},
 
   authInfo: {
     account: null,
@@ -201,6 +205,7 @@ export default function Provider({ children }: any) {
     return tx;
   }
 
+  /*  ------------ deposit ------------- */
   const deposit = async (amount: number) => {
     try {
       authUpdate({ loading: true })
@@ -221,36 +226,111 @@ export default function Provider({ children }: any) {
     }
   }
 
-  const staking = async (poolAddr: string, amount: number) => {
+  /*  ------------ stake ------------- */
+  useEffect(() => {
+    tempStakePools = state.stakePools
+  }, [state.stakePools])
+
+  useEffect(() => {
+    (async () => {
+      if (wallet.status !== "connected") return null;
+
+      for (let i = 0; i < state.gamesList.length; i++) {
+        const gameInfo = state.gamesList[i];
+        const poolAddress = gameInfo.poolAddress
+        await getStakingPoolInfo(poolAddress)
+      }
+    })()
+  }, [state.gamesList, wallet.status])
+
+  const getStakingPoolInfo = async (poolAddress: string) => {
+    if (wallet.status !== "connected") return false;
+
     try {
-      authUpdate({ loading: true })
+      const stakingPool = makeStakingContract(poolAddress);
+      const stakingAmountPromise = stakingPool.balanceOf(wallet.account)
+      const poolBalancePromise = ctokenContract.balanceOf(stakingPool.address);
+      const totalPromise = stakingPool.totalSupply();
+      const symbolPromise = stakingPool.symbol();
 
-      const stakeContract = makeStakingContract(poolAddr)
-      await approveToken(stakeContract.address, amount);
-      let tx = await stakeContract.connect(state.signer).stake(toBigNum(amount, 18));
-      await tx.wait();
+      let res = await Promise.all([
+        stakingAmountPromise,
+        poolBalancePromise,
+        totalPromise,
+        symbolPromise,
+      ]);
 
-      authUpdate({ loading: false })
-      tips("success", "staking successed");
+      let newPoolInfo = {
+        stakingAmount: fromBigNum(res[0], 18),
+        poolBalance: fromBigNum(res[1], 18),
+        total: fromBigNum(res[2], 18),
+        symbol: res[3],
+      }
 
-      return true;
+      dispatch({
+        type: 'stakePools',
+        payload: {
+          ...tempStakePools,
+          [poolAddress]: newPoolInfo
+        }
+      });
+
+      return newPoolInfo
     } catch (err) {
-      authUpdate({ loading: false })
-      tips("error", err?.message || "staking failed");
+      // tips("error", err.message || "stake error");
+      return false
+    }
+  };
 
+  const staking = async (poolAddr: string, amount: number) => {
+    if (wallet.status === "connected") {
+      try {
+        authUpdate({ loading: true })
+
+        const stakeContract = makeStakingContract(poolAddr)
+        await approveToken(stakeContract.address, amount);
+        let tx = await stakeContract.connect(state.signer).stake(toBigNum(amount, 18));
+        await tx.wait();
+
+        authUpdate({ loading: false })
+        tips("success", "staking successed");
+
+        return true;
+      } catch (err) {
+        authUpdate({ loading: false })
+        tips("error", err?.message || "staking failed");
+
+        return false;
+      }
+    } else {
+      tips("error", "please connect wallet");
       return false;
     }
   }
 
-  const getTotalStake = async (poolAddr: string) => {
-    const stakeContract = makeStakingContract(poolAddr)
+  const unStaking = async (poolAddr: string, amount: number) => {
+    if (wallet.status === "connected") {
+      try {
+        authUpdate({ loading: true })
 
-    return {
-      amount: 0,
-      totalStake: 10,
-      myBalance: 100,
-      poolBalance: 1000,
+        const stakingPool = makeStakingContract(poolAddr);
+        const signedStakingPool = stakingPool.connect(state.signer);
+        let tx = await signedStakingPool.unstake(toBigNum(amount, 18));
+        await tx.wait();
+
+        authUpdate({ loading: false })
+        tips("success", "unStaking successed");
+        return true;
+      } catch (err) {
+        authUpdate({ loading: false })
+        tips("error", err?.message || "unStaking failed");
+        return false;
+      }
+    } else {
+      tips("error", "please connect wallet");
+      return false;
     }
+
   }
 
   return (
@@ -263,7 +343,8 @@ export default function Provider({ children }: any) {
 
           deposit,
           staking,
-          getTotalStake,
+          unStaking,
+          getStakingPoolInfo
         },
       ], [state])}
     >

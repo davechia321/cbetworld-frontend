@@ -414,7 +414,7 @@ const Header = () => {
 								<p className='p0 m0'>Promotions</p>
 							</Link>
 
-							<Link to="/affiliate"
+							{/* <Link to="/affiliate"
 								className="menu"
 								onClick={() => { updateStatus({ showMenuModal: false }) }}
 							>
@@ -445,7 +445,7 @@ const Header = () => {
 								</div>
 
 								<p className="p0 m0">Live Support</p>
-							</Link>
+							</Link> */}
 						</StyledMenubar>
 
 						<div className='mt3'>
