@@ -29,6 +29,27 @@ export const restApi = {
     }
   },
 
+  withdrawRequest: async (withdrawData: any, authToken: string) => {
+    try {
+      const result = await axios.post('/api/users/savewithdrawamount', withdrawData, {
+        headers: { "authorization": authToken }
+      })
+
+      const data = result?.data
+      if (!!data?.status) {
+        tips("success", 'Withdraw request success');
+      } else if (data.message) {
+        tips("error", data.message);
+      }
+
+      return data;
+    } catch (error) {
+      tips("error", "Withdraw request failed");
+      return null;
+    }
+  },
+
+  // get user info
   getUserInfo: async (authToken: string) => {
     try {
       const result = await axios.post('/api/users/getUserInfo', {}, {
@@ -53,28 +74,7 @@ export const restApi = {
       const result = await axios.post('/api/games/getgamelist')
       return result?.data;
     } catch (error) {
-      tips("error", "Server error");
-      return null;
-    }
-  },
-
-  withdrawRequest: async (withdrawData: any, authToken: string) => {
-    try {
-      const result = await axios.post('/api/users/savewithdrawamount', withdrawData, {
-        headers: { "authorization": authToken }
-      })
-
-      const data = result?.data
-      if (!!data?.status) {
-        tips("success", 'Withdraw request success');
-      } else if (data.message) {
-        tips("error", data.message);
-      }
-
-      return data;
-    } catch (error) {
-      tips("error", "Withdraw request failed");
-      return null;
+      return [];
     }
   }
 };

@@ -15,12 +15,11 @@ declare interface ResultType {
 }
 
 interface StoreType {
-    updated: number
-    loading?: boolean
-    currentAccountMail: string
-    currentAccountName: string
-    currentAccountAddress: string
+    account: string
     token: string
+    updated: number
+    accountMail: string
+    accountName: string
     logined: boolean
     lasttime: number
 }
@@ -40,6 +39,29 @@ interface StakingPoolInfo {
 
 interface StakingPoolInfos {
     [key]: StakingPoolInfo
+}
+
+interface GameInfoObject {
+    name: string,
+    owner: string,
+    poolBalance: string,
+    poolAddress: string,
+    description: string,
+    gameImageUrl: string,
+    frontendurl: string,
+    backendurl: string,
+}
+
+interface BetHistoryObject {
+    type: String
+    gameID: Number
+    name: String
+    actor?: String
+    poolAddress: String
+    amount: Number
+    gameName: String
+    gameImageUrl: String
+    time?: String
 }
 
 declare module 'react-notifications';

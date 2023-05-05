@@ -18,7 +18,6 @@ import { GamePage } from './pages/gamePage';
 function App() {
 	// @ts-ignore
 	const [state] = useBlockchainContext()
-	const { loading } = state.authInfo
 
 	return (
 		<BrowserRouter>
@@ -38,7 +37,7 @@ function App() {
 				height={150}
 				opacity={0.7}
 				color={"white"}
-				show={!!loading}
+				show={!!state.loading}
 			/>
 		</BrowserRouter>
 	)

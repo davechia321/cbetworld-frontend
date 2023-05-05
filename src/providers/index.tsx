@@ -1,9 +1,12 @@
 import { ethers } from "ethers";
+import io from 'socket.io-client';
 import { useWallet } from "use-wallet";
-import { createContext, useContext, useReducer, useMemo, useEffect, } from "react";
+import * as SocketIOClient from "socket.io-client";
+import { createContext, useContext, useReducer, useMemo, useEffect, useState, } from "react";
 
 import config from '../config.json';
 import { restApi } from "./restapi";
+import { copyObject } from "../util";
 import { makeStakingContract } from "../blockchain";
 import { getCTokenBalance } from "../blockchain/service";
 import { Now, tips, toBigNum, fromBigNum } from "../util";
@@ -12,28 +15,59 @@ import { ctokenTreasury, ctokenContract } from "../blockchain";
 // create context
 const BlockchainContext = createContext<any>({});
 const appKey = config.REACT_APP_PROXY + '-frontEnd.config'
-
-let interval = null
 let tempStakePools = {}
 
 function reducer(state: any, { type, payload }: any) {
   return { ...state, [type]: payload, };
 }
 
+function getStore(initialState: any) {
+  let tempState = copyObject(initialState)
+
+  try {
+    const buf = window.localStorage.getItem(appKey)
+    if (buf) {
+      const json = JSON.parse(buf)
+
+      if (json.lasttime + 12 * 60 * 60 * 1000 > Now()) {
+        for (let k in json) {
+          if (tempState[k] !== undefined) {
+            tempState[k] = json[k]
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.log(err)
+  }
+
+  tempState.updated = 0
+  tempState.lasttime = Now()
+
+  return tempState
+}
+
+function setStore(state: any) {
+  window.localStorage.setItem(appKey, JSON.stringify(state))
+}
+
 const INIT_STATE: {
+  provider: any
   amount: number
-  balance: number,
-  signer: string | null,
-  account: string | null,
-  provider: any,
-  gamesList: any,
+  balance: number
+  loading: boolean
+  signer: string | null
+  account: string | null
   stakePools: StakingPoolInfos
+
+  socket: SocketIOClient.Socket | null
+  gamesList: GameInfoObject[]
+  betHistorys: BetHistoryObject[]
 
   authInfo: {
     account: string
     token: string
     updated: number
-    loading?: boolean
     accountMail: string
     accountName: string
     logined: boolean
@@ -45,8 +79,12 @@ const INIT_STATE: {
   signer: null,
   provider: null,
   account: null,
-  gamesList: [],
   stakePools: {},
+  loading: true,
+
+  socket: null,
+  gamesList: [],
+  betHistorys: [],
 
   authInfo: {
     account: null,
@@ -54,7 +92,6 @@ const INIT_STATE: {
     updated: 0,
     lasttime: 0,
     logined: false,
-    loading: false,
     accountMail: '',
     accountName: '',
   }
@@ -68,118 +105,27 @@ export function useBlockchainContext() {
 export default function Provider({ children }: any) {
   const wallet: any = useWallet()
   const [state, dispatch] = useReducer(reducer, INIT_STATE);
+  const [firstLoadTime, setFirstLoadTime] = useState<number>(0)
 
-  const getStore = (initialState: any) => {
-    try {
-      const buf = window.localStorage.getItem(appKey)
-      if (buf) {
-        const json = JSON.parse(buf)
-
-        if (json.lasttime + 12 * 60 * 60 * 1000 > Now()) {
-          for (let k in json) {
-            if (initialState[k] !== undefined) {
-              initialState[k] = json[k]
-            }
-          }
-        }
-      }
-    } catch (err) {
-      console.log(err)
-    }
-
-    initialState.updated = 0
-    initialState.lasttime = Now()
-
-    return initialState
-  }
-
-  const setStore = (state: any) => {
-    window.localStorage.setItem(appKey, JSON.stringify(state))
-  }
-
-  // get games list
+  // set first load time
   useEffect(() => {
-    (async () => {
-      let result = await restApi.getGamesList();
-      if (!!result && !!result?.status) {
-        let tempList = result.games;
+    tempStakePools = state.stakePools
+
+    // set projct first loaded time
+    if (!firstLoadTime) {
+      setFirstLoadTime(+ new Date())
+
+      setTimeout(() => {
         dispatch({
-          type: "gamesList",
-          payload: tempList || []
-        });
-      }
-    })()
-  }, [])
-
-  // set signer
-  useEffect(() => {
-    (async () => {
-      if (wallet.status === "connected") {
-        const provider = new ethers.providers.Web3Provider(
-          wallet.ethereum
-        );
-
-        const signer = await provider.getSigner();
-        const initAuth = getStore(INIT_STATE.authInfo)
-
-        if (initAuth.account === wallet.account) {
-          authUpdate(initAuth)
-        } else {
-          authUpdate(INIT_STATE.authInfo)
-        }
-
-        dispatch({ type: "signer", payload: signer });
-        dispatch({ type: "provider", payload: provider });
-        dispatch({ type: "account", payload: wallet.account });
-      } else {
-        dispatch({ type: "signer", payload: null });
-        dispatch({ type: "account", payload: null });
-        dispatch({ type: "authInfo", payload: INIT_STATE.authInfo });
-      }
-    })();
-  }, [wallet.status])
-
-  // set ctoekn amount
-  useEffect(() => {
-    (async () => {
-      let amount = 0
-      if (wallet.status === "connected") {
-        let address = wallet.account
-        let result = await getCTokenBalance(address)
-        amount = Number(result) || 0
-      }
-
-      dispatch({ type: "amount", payload: amount });
-    })()
-  }, [wallet.status])
-
-  // set account balance
-  useEffect(() => {
-    if (state.authInfo.logined) {
-      getUserBalance()
-
-      // interval = setInterval(() => {
-      //   getUserBalance()
-      // }, 3000)
-
-    } else {
-      // clearInterval(interval)
-      dispatch({ type: "balance", payload: 0 });
+          type: "loading",
+          payload: false
+        })
+      }, 3000)
     }
-  }, [state.authInfo.logined])
-
-  const getUserBalance = async () => {
-    const token = state.authInfo.token
-    const result = await restApi.getUserInfo(token)
-    const balance = result?.info?.balance
-
-    if (result.status) {
-      dispatch({ type: "balance", payload: balance });
-    }
-  }
+  }, [state.stakePools])
 
   // auth actions
-  const authUpdate = (newAuth: any) => {
+  function authUpdate(newAuth: any) {
     let tempAuth = state.authInfo
     for (const k in newAuth) {
       if (tempAuth[k] !== undefined) {
@@ -191,8 +137,120 @@ export default function Provider({ children }: any) {
     dispatch({ type: "authInfo", payload: tempAuth });
   }
 
+  // socket connect
+  useEffect(() => {
+    const newSocket = io(config.REACT_APP_PROXY)
+    dispatch({ type: "socket", payload: newSocket })
+
+    newSocket.on('globalInfos', (data: any) => {
+      // dispatch({ type: "betHistorys", payload: data.betHistorys })
+      dispatch({ type: "betHistorys", payload: data.cashHistorys })
+
+      // if logined user then request user balance
+      if (state.authInfo.logined) {
+        const authToken = state.authInfo.token
+        newSocket.emit('requestBalance', authToken)
+      }
+    })
+
+    newSocket.on('userBalance', (balance: number) => {
+      let tempBalance = Number(balance) || 0
+      if (tempBalance !== state.balance) {
+        dispatch({ type: "balance", payload: tempBalance })
+      }
+    })
+
+    return () => {
+      newSocket.disconnect()
+    }
+  }, [])
+
+  // get initial information
+  useEffect(() => {
+    (async () => {
+      // get games list
+      let gameRes = await restApi.getGamesList();
+
+      // request get gameStaking pool info
+      for (let i = 0; i < gameRes.length; i++) {
+        const gameInfo = gameRes[i];
+        const poolAddress = gameInfo.poolAddress
+        getStakingPoolInfo(poolAddress)
+      }
+
+      dispatch({ type: "gamesList", payload: gameRes });
+    })()
+  }, [])
+
+
+  // set signer & saved user login Info
+  useEffect(() => {
+    (async () => {
+      let tempAmount = 0 // user wallet token balance
+
+      if (wallet.status === "connected") {
+        const provider = new ethers.providers.Web3Provider(
+          wallet.ethereum
+        );
+
+        const nowTime = + new Date()
+        const signer = await provider.getSigner();
+        const initAuth = getStore(INIT_STATE.authInfo)
+        tempAmount = await getCTokenBalance(wallet.account)
+
+        let tempInitAuth = INIT_STATE.authInfo
+        if (initAuth.account === wallet.account) {
+          if (nowTime < firstLoadTime + 3000) {
+            tempInitAuth = initAuth
+          }
+        }
+
+        authUpdate(tempInitAuth)
+        dispatch({ type: "signer", payload: signer });
+        dispatch({ type: "provider", payload: provider });
+        dispatch({ type: "account", payload: wallet.account });
+      } else {
+        dispatch({ type: "signer", payload: null });
+        dispatch({ type: "account", payload: null });
+        dispatch({ type: "authInfo", payload: INIT_STATE.authInfo });
+      }
+
+      // set ctoekn amount
+      dispatch({ type: "amount", payload: tempAmount })
+    })();
+  }, [wallet.status])
+
+  // set account balance
+  useEffect(() => {
+    (async () => {
+      let tempBalance = 0
+
+      if (state.authInfo.logined) {
+        const token = state.authInfo.token
+        const result = await restApi.getUserInfo(token)
+
+        if (result.status) {
+          tempBalance = result?.info?.balance
+        }
+
+        // request get gameStaking pool info
+        for (let i = 0; i < state.gamesList.length; i++) {
+          const gameInfo = state.gamesList[i];
+          const poolAddress = gameInfo.poolAddress
+          getStakingPoolInfo(poolAddress)
+        }
+      }
+
+      dispatch({
+        type: "balance",
+        payload: tempBalance
+      });
+    })()
+  }, [state.authInfo.logined])
+
+
   // blockchain actions
-  const approveToken = async (to: string, value: number) => {
+  async function approveToken(to: string, value: number) {
     if (!state.signer) throw new Error("Wallet isn't connected!")
 
     // token approve
@@ -208,18 +266,18 @@ export default function Provider({ children }: any) {
   /*  ------------ deposit ------------- */
   const deposit = async (amount: number) => {
     try {
-      authUpdate({ loading: true })
+      dispatch({ type: "loading", payload: true })
 
       await approveToken(ctokenTreasury.address, amount);
       let tx = await ctokenTreasury.connect(state.signer).deposit(toBigNum(amount, 18));
       await tx.wait();
 
-      authUpdate({ loading: false })
+      dispatch({ type: "loading", payload: false })
       tips("success", "deposit successed");
 
       return true;
     } catch (err) {
-      authUpdate({ loading: false })
+      dispatch({ type: "loading", payload: false })
       tips("error", err?.message || "deposit failed");
 
       return false;
@@ -227,44 +285,25 @@ export default function Provider({ children }: any) {
   }
 
   /*  ------------ stake ------------- */
-  useEffect(() => {
-    tempStakePools = state.stakePools
-  }, [state.stakePools])
-
-  useEffect(() => {
-    (async () => {
-      if (wallet.status !== "connected") return null;
-
-      for (let i = 0; i < state.gamesList.length; i++) {
-        const gameInfo = state.gamesList[i];
-        const poolAddress = gameInfo.poolAddress
-        await getStakingPoolInfo(poolAddress)
-      }
-    })()
-  }, [state.gamesList, wallet.status])
-
-  const getStakingPoolInfo = async (poolAddress: string) => {
-    if (wallet.status !== "connected") return false;
-
+  async function getStakingPoolInfo(poolAddress: string) {
     try {
-      const stakingPool = makeStakingContract(poolAddress);
-      const stakingAmountPromise = stakingPool.balanceOf(wallet.account)
-      const poolBalancePromise = ctokenContract.balanceOf(stakingPool.address);
-      const totalPromise = stakingPool.totalSupply();
-      const symbolPromise = stakingPool.symbol();
+      const stakingPool = makeStakingContract(poolAddress)
+      const poolBalance = await ctokenContract.balanceOf(stakingPool.address)
+      const totalStake = await stakingPool.totalSupply()
+      const symbol = await stakingPool.symbol()
+      let stakeAmount = 0
 
-      let res = await Promise.all([
-        stakingAmountPromise,
-        poolBalancePromise,
-        totalPromise,
-        symbolPromise,
-      ]);
+      if (state.authInfo.logined) {
+        if (wallet.status === "connected") {
+          stakeAmount = await stakingPool.balanceOf(wallet.account)
+        }
+      }
 
       let newPoolInfo = {
-        stakingAmount: fromBigNum(res[0], 18),
-        poolBalance: fromBigNum(res[1], 18),
-        total: fromBigNum(res[2], 18),
-        symbol: res[3],
+        stakingAmount: fromBigNum(stakeAmount, 18),
+        poolBalance: fromBigNum(poolBalance, 18),
+        total: fromBigNum(totalStake, 18),
+        symbol: symbol,
       }
 
       dispatch({
@@ -285,19 +324,19 @@ export default function Provider({ children }: any) {
   const staking = async (poolAddr: string, amount: number) => {
     if (wallet.status === "connected") {
       try {
-        authUpdate({ loading: true })
+        dispatch({ type: "loading", payload: true })
 
         const stakeContract = makeStakingContract(poolAddr)
         await approveToken(stakeContract.address, amount);
         let tx = await stakeContract.connect(state.signer).stake(toBigNum(amount, 18));
         await tx.wait();
 
-        authUpdate({ loading: false })
+        dispatch({ type: "loading", payload: false })
         tips("success", "staking successed");
 
         return true;
       } catch (err) {
-        authUpdate({ loading: false })
+        dispatch({ type: "loading", payload: false })
         tips("error", err?.message || "staking failed");
 
         return false;
@@ -311,18 +350,19 @@ export default function Provider({ children }: any) {
   const unStaking = async (poolAddr: string, amount: number) => {
     if (wallet.status === "connected") {
       try {
-        authUpdate({ loading: true })
+        dispatch({ type: "loading", payload: true })
 
         const stakingPool = makeStakingContract(poolAddr);
         const signedStakingPool = stakingPool.connect(state.signer);
+
         let tx = await signedStakingPool.unstake(toBigNum(amount, 18));
         await tx.wait();
 
-        authUpdate({ loading: false })
+        dispatch({ type: "loading", payload: false })
         tips("success", "unStaking successed");
         return true;
       } catch (err) {
-        authUpdate({ loading: false })
+        dispatch({ type: "loading", payload: false })
         tips("error", err?.message || "unStaking failed");
         return false;
       }

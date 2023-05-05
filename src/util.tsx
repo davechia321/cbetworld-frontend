@@ -35,6 +35,7 @@ export const TF = (time: number, offset: number = 2) => {
 	return y + '-' + dt + ' ' + tt;
 }
 
+export const copyObject = (data: any) => { return JSON.parse(JSON.stringify(data)) }
 export const NF = (num: number, p: number = 2) => num.toLocaleString('en', { maximumFractionDigits: p });
 export const validateEmail = (email: string): boolean => email.match(/^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/) !== null;
 export const validateUsername = (username: string): boolean => username.match(/^[a-zA-Z ]{3,20}$/) !== null;

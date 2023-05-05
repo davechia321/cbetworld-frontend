@@ -62,7 +62,7 @@ const Header = () => {
 
 		// login in
 		try {
-			authUpdate({ loading: true })
+			dispatch({ type: "loading", payload: true })
 			const signature = await sign(signMessage + wallet.account)
 			const params = {
 				address: wallet.account,
@@ -92,9 +92,9 @@ const Header = () => {
 				}
 			}
 
-			authUpdate({ loading: false })
+			dispatch({ type: "loading", payload: false })
 		} catch (err) {
-			authUpdate({ loading: false })
+			dispatch({ type: "loading", payload: false })
 			tips("error", err?.message || "Login failed");
 		}
 	}
@@ -118,7 +118,7 @@ const Header = () => {
 			if (email.trim() === "" || !validateEmail(email)) return tips("error", "Email format invalid");
 			if (name.trim() === "" || !validateUsername(name)) return tips("error", "Name format invalid");
 
-			authUpdate({ loading: true, })
+			dispatch({ type: "loading", payload: true })
 			const signature = await sign(signMessage + wallet.account)
 			const params = {
 				name: name,
@@ -141,9 +141,9 @@ const Header = () => {
 				}
 			}
 
-			authUpdate({ loading: false })
+			dispatch({ type: "loading", payload: false })
 		} catch (err) {
-			authUpdate({ loading: false })
+			dispatch({ type: "loading", payload: false })
 			tips("error", err?.message || "Sign up failed");
 		}
 	}
@@ -279,7 +279,7 @@ const Header = () => {
 		} else if (withAmount > state.balance) {
 			tips("error", "max withdraw balance is " + state.balance)
 		} else {
-			authUpdate({ loading: true })
+			dispatch({ type: "loading", payload: true })
 
 			let message = 'withdraw ' + withAmount
 			const signature = await sign(message)
@@ -300,7 +300,7 @@ const Header = () => {
 				dispatch({ type: "balance", payload: tempBalance });
 			}
 
-			authUpdate({ loading: false })
+			dispatch({ type: "loading", payload: false })
 		}
 	}
 

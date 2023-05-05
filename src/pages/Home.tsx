@@ -29,7 +29,6 @@ import bonus from '../assets/img/bonus.webp'
 import star from '../assets/img/star.png'
 import { useBlockchainContext } from 'providers';
 
-
 interface HomeInterface {
 	sortType: string
 	showVIPModal: boolean
@@ -169,7 +168,9 @@ export const Home = () => {
 
 			<BetHistorys />
 
-			<Modal onClose={() => { updateStatus({ showVIPModal: false }) }} show={status.showVIPModal} >
+			<Modal show={status.showVIPModal}
+				onClose={() => { updateStatus({ showVIPModal: false }) }}
+			>
 				<div className="flex center mt1">
 					<StyledVIPTab>
 						<div className={`menu ${status.selectedProgressModal === 1 ? 'active' : ''}`} onClick={() => { updateStatus({ selectedProgressModal: 1 }) }}>
@@ -311,7 +312,13 @@ export const Home = () => {
 }
 
 export const BetHistorys = () => {
+	const [state] = useBlockchainContext();
 	const [activeTap, setActiveTap] = useState<number>(1)
+	const [betHistory, setBetHistory] = useState<BetHistoryObject[]>([])
+
+	useEffect(() => {
+		setBetHistory(state.betHistorys)
+	}, [state.betHistorys])
 
 	return (
 		<StyledBetPanel>
@@ -321,7 +328,7 @@ export const BetHistorys = () => {
 						<div onClick={() => { setActiveTap(1) }}
 							className={`tab-menu ${activeTap === 1 ? 'active' : ''}`}
 						>
-							Casino Bets
+							My Bets
 						</div>
 
 						<div onClick={() => { setActiveTap(2) }}
@@ -342,142 +349,43 @@ export const BetHistorys = () => {
 							<div className="td">Game</div>
 							<div className="td">User</div>
 							<div className="td">Time</div>
-							<div className="td">Bet Amount</div>
-							<div className="td">Multiplier</div>
-							<div className="td">Payout</div>
+							<div className="td">Type</div>
+							<div className="td">Amount</div>
 						</div>
 
 						<div className="tbody">
-							<div className="tr">
-								<div className="td">Dice</div>
-								<div className="td">KKKKKK</div>
-								<div className="td">2:45 PM</div>
-								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								<div className="td">0.00x</div>
-								<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-							</div>
-
-							<div className="tr">
-								<div className="td">Dice</div>
-								<div className="td">KKKKKK</div>
-								<div className="td">2:45 PM</div>
-								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								<div className="td">0.00x</div>
-								<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-							</div>
-
-							<div className="tr">
-								<div className="td">Dice</div>
-								<div className="td">KKKKKK</div>
-								<div className="td">2:45 PM</div>
-								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								<div className="td">0.00x</div>
-								<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-							</div>
-
-							<div className="tr">
-								<div className="td">Dice</div>
-								<div className="td">KKKKKK</div>
-								<div className="td">2:45 PM</div>
-								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								<div className="td">0.00x</div>
-								<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-							</div>
-
-							<div className="tr">
-								<div className="td">Dice</div>
-								<div className="td">KKKKKK</div>
-								<div className="td">2:45 PM</div>
-								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								<div className="td">0.00x</div>
-								<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-							</div>
-
-							<div className="tr">
-								<div className="td">Dice</div>
-								<div className="td">KKKKKK</div>
-								<div className="td">2:45 PM</div>
-								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								<div className="td">0.00x</div>
-								<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-							</div>
-
-							<div className="tr">
-								<div className="td">Dice</div>
-								<div className="td">KKKKKK</div>
-								<div className="td">2:45 PM</div>
-								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								<div className="td">0.00x</div>
-								<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-							</div>
-
-							<div className="tr">
-								<div className="td">Dice</div>
-								<div className="td">KKKKKK</div>
-								<div className="td">2:45 PM</div>
-								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								<div className="td">0.00x</div>
-								<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-							</div>
-
-							<div className="tr">
-								<div className="td">Dice</div>
-								<div className="td">KKKKKK</div>
-								<div className="td">2:45 PM</div>
-								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								<div className="td">0.00x</div>
-								<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-							</div>
-
-							<div className="tr">
-								<div className="td">Dice</div>
-								<div className="td">KKKKKK</div>
-								<div className="td">2:45 PM</div>
-								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								<div className="td">0.00x</div>
-								<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-							</div>
-
-							<div className="tr">
-								<div className="td">Dice</div>
-								<div className="td">KKKKKK</div>
-								<div className="td">2:45 PM</div>
-								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								<div className="td">0.00x</div>
-								<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-							</div>
-
-							<div className="tr">
-								<div className="td">Dice</div>
-								<div className="td">KKKKKK</div>
-								<div className="td">2:45 PM</div>
-								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								<div className="td">0.00x</div>
-								<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-							</div>
-
-							<div className="tr">
-								<div className="td">Dice</div>
-								<div className="td">KKKKKK</div>
-								<div className="td">2:45 PM</div>
-								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								<div className="td">0.00x</div>
-								<div className="td"><span className='' >-0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-							</div>
-
-							<div className="tr">
-								<div className="td">Dice</div>
-								<div className="td">KKKKKK</div>
-								<div className="td">2:45 PM</div>
-								<div className="td">0.34342 <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-								<div className="td">0.00x</div>
-								<div className="td"><span className='green' >0.34342</span> <img src={bitcoin} alt="coin-img" style={{ margin: '0 8px' }} /> </div>
-							</div>
+							{betHistory.map((history, key) => (
+								<BetTableItem key={key}
+									history={history}
+								/>
+							))}
 						</div>
 					</div>
 				</div>
 			</div>
 		</StyledBetPanel>
+	)
+}
+
+const BetTableItem = ({ history }: { history: BetHistoryObject }) => {
+	return (
+		<div className="tr">
+			<div className="td">{history.gameName}</div>
+			<div className="td">{history.name}</div>
+			<div className="td">{history.time}</div>
+			<div className="td">{history.type}</div>
+
+			<div className="td">
+				<span className=''>
+					{history.amount.toFixed(2)}
+				</span>
+
+				<img alt="coin-img"
+					src={bitcoin}
+					style={{ margin: '0 8px' }}
+				/>
+			</div>
+		</div>
 	)
 }
 
@@ -581,15 +489,18 @@ const StyledBetPanel = styled.div`
 				max-height: 700px;
 				overflow: auto;
 			}
+
 			.tr{
 				display: flex;
 				transition: 0.1s;
 				cursor: pointer;
 				padding: 1rem 0;
 				border-radius: 8px;
+
 				&:hover {
 					background-color: #00466e!important;
 				}
+
 				.td {
 					padding: 0 1rem;
 					display: flex;
@@ -605,12 +516,14 @@ const StyledBetPanel = styled.div`
 						padding: 0;
 					}
 				}
+
 				&.th {
 					color: #a3a3a3;
 					@media (max-width: 768px) {
 						display: none;
 					}
 				}
+
 				&:nth-child(2n) {
 					background-color: #002443;
 				}
