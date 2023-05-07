@@ -18,10 +18,8 @@ export const restApi = {
 
   login: async (params?: { sign: string, address: string }): Promise<any> => {
     try {
-      console.log(params)
       const result = await axios.post('/api/login', params)
 
-      console.log(result)
       return result?.data;
     } catch (error) {
       tips("error", "Server error");
@@ -68,6 +66,20 @@ export const restApi = {
     }
   },
 
+  // get referred users
+  getReferredUsers: async (authToken: string) => {
+    try {
+      const result = await axios.post('/api/users/referredUsers', {}, {
+        headers: { "authorization": authToken }
+      })
+
+      return result.data;
+    } catch (error) {
+      tips("error", "Server error");
+      return [];
+    }
+  },
+
   // get games list api
   getGamesList: async () => {
     try {
@@ -76,5 +88,45 @@ export const restApi = {
     } catch (error) {
       return [];
     }
-  }
+  },
+
+  // get notifications api
+  getNotifications: async (authToken: string) => {
+    try {
+      const result = await axios.post('/api/getNotifications', {}, {
+        headers: { "authorization": authToken }
+      })
+
+      return result?.data;
+    } catch (error) {
+      console.log(error.message)
+      return [];
+    }
+  },
+
+  readNotifi: async (authToken: string, _id: string) => {
+    try {
+      const result = await axios.post('/api/readNotification', { _id }, {
+        headers: { "authorization": authToken }
+      })
+
+      return result?.data;
+    } catch (error) {
+      console.log(error.message)
+      return false;
+    }
+  },
+
+  readAllNotifi: async (authToken: string) => {
+    try {
+      const result = await axios.post('/api/readAllNotification', {}, {
+        headers: { "authorization": authToken }
+      })
+
+      return result?.data;
+    } catch (error) {
+      console.log(error.message)
+      return false;
+    }
+  },
 };

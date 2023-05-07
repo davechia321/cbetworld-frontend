@@ -1,7 +1,6 @@
 import { ethers } from "ethers";
 import io from 'socket.io-client';
 import { useWallet } from "use-wallet";
-import * as SocketIOClient from "socket.io-client";
 import { createContext, useContext, useReducer, useMemo, useEffect, useState, } from "react";
 
 import config from '../config.json';
@@ -15,65 +14,32 @@ import { ctokenTreasury, ctokenContract } from "../blockchain";
 // create context
 const BlockchainContext = createContext<any>({});
 const appKey = config.REACT_APP_PROXY + '-frontEnd.config'
-let tempStakePools = {}
+
 
 function reducer(state: any, { type, payload }: any) {
   return { ...state, [type]: payload, };
 }
 
-function getStore(initialState: any) {
-  let tempState = copyObject(initialState)
+export const getStore = (key: string = '') => {
+  let tempJson = null
+  let tempKey = appKey + key
+  let buf = window.localStorage.getItem(tempKey)
 
-  try {
-    const buf = window.localStorage.getItem(appKey)
-    if (buf) {
-      const json = JSON.parse(buf)
-
-      if (json.lasttime + 12 * 60 * 60 * 1000 > Now()) {
-        for (let k in json) {
-          if (tempState[k] !== undefined) {
-            tempState[k] = json[k]
-          }
-        }
-      }
-    }
-  } catch (err) {
-    console.log(err)
-  }
-
-  tempState.updated = 0
-  tempState.lasttime = Now()
-
-  return tempState
+  if (buf) tempJson = JSON.parse(buf)
+  return tempJson
 }
 
-function setStore(state: any) {
-  window.localStorage.setItem(appKey, JSON.stringify(state))
+export const setStore = (state: any, key: string = '') => {
+  let tempKey = appKey + key
+  window.localStorage.setItem(tempKey, JSON.stringify(state))
 }
 
-const INIT_STATE: {
-  provider: any
-  amount: number
-  balance: number
-  loading: boolean
-  signer: string | null
-  account: string | null
-  stakePools: StakingPoolInfos
+export const removeStore = (key: string = '') => {
+  let tempKey = appKey + key
+  window.localStorage.removeItem(tempKey)
+}
 
-  socket: SocketIOClient.Socket | null
-  gamesList: GameInfoObject[]
-  betHistorys: BetHistoryObject[]
-
-  authInfo: {
-    account: string
-    token: string
-    updated: number
-    accountMail: string
-    accountName: string
-    logined: boolean
-    lasttime: number
-  }
-} = {
+const INIT_STATE: InitStateObject = {
   amount: 0,
   balance: 0,
   signer: null,
@@ -85,6 +51,7 @@ const INIT_STATE: {
   socket: null,
   gamesList: [],
   betHistorys: [],
+  notifications: [],
 
   authInfo: {
     account: null,
@@ -94,8 +61,11 @@ const INIT_STATE: {
     logined: false,
     accountMail: '',
     accountName: '',
+    referralCode: '',
   }
 };
+
+let tempStateData: InitStateObject = copyObject(INIT_STATE)
 
 // use contexts
 export function useBlockchainContext() {
@@ -106,23 +76,6 @@ export default function Provider({ children }: any) {
   const wallet: any = useWallet()
   const [state, dispatch] = useReducer(reducer, INIT_STATE);
   const [firstLoadTime, setFirstLoadTime] = useState<number>(0)
-
-  // set first load time
-  useEffect(() => {
-    tempStakePools = state.stakePools
-
-    // set projct first loaded time
-    if (!firstLoadTime) {
-      setFirstLoadTime(+ new Date())
-
-      setTimeout(() => {
-        dispatch({
-          type: "loading",
-          payload: false
-        })
-      }, 3000)
-    }
-  }, [state.stakePools])
 
   // auth actions
   function authUpdate(newAuth: any) {
@@ -137,6 +90,48 @@ export default function Provider({ children }: any) {
     dispatch({ type: "authInfo", payload: tempAuth });
   }
 
+  // get saved authInfo
+  function getSavedAuth(initialState: any) {
+    let json = getStore()
+    let tempState = copyObject(initialState)
+
+    try {
+      if (json) {
+        if (json.lasttime + 12 * 60 * 60 * 1000 > Now()) {
+          for (let k in json) {
+            if (tempState[k] !== undefined) {
+              tempState[k] = json[k]
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.log(err)
+    }
+
+    tempState.updated = 0
+    tempState.lasttime = Now()
+
+    return tempState
+  }
+
+  // set first load time
+  useEffect(() => {
+    tempStateData = state
+
+    // set projct first loaded time
+    if (!firstLoadTime) {
+      setFirstLoadTime(+ new Date())
+
+      setTimeout(() => {
+        dispatch({
+          type: "loading",
+          payload: false
+        })
+      }, 3000)
+    }
+  }, [state])
+
   // socket connect
   useEffect(() => {
     const newSocket = io(config.REACT_APP_PROXY)
@@ -146,17 +141,29 @@ export default function Provider({ children }: any) {
       // dispatch({ type: "betHistorys", payload: data.betHistorys })
       dispatch({ type: "betHistorys", payload: data.cashHistorys })
 
-      // if logined user then request user balance
+      // if logined user then request user info
       if (state.authInfo.logined) {
-        const authToken = state.authInfo.token
-        newSocket.emit('requestBalance', authToken)
+        const params = {
+          balance: tempStateData.balance,
+          token: tempStateData.authInfo.token,
+          notifiLength: tempStateData.notifications.length
+        }
+
+        newSocket.emit('requestUserIfo', params)
       }
     })
 
-    newSocket.on('userBalance', (balance: number) => {
-      let tempBalance = Number(balance) || 0
-      if (tempBalance !== state.balance) {
+    newSocket.on('userInfo', (userInfo: UserInfoObject) => {
+      const tempBalance = userInfo.balance
+      const tempNotifi = userInfo.notifications
+      const tempLength = tempStateData.notifications.length
+
+      if (tempBalance !== tempStateData.balance) {
         dispatch({ type: "balance", payload: tempBalance })
+      }
+
+      if (tempLength !== tempNotifi.length) {
+        dispatch({ type: "notifications", payload: tempNotifi })
       }
     })
 
@@ -195,7 +202,7 @@ export default function Provider({ children }: any) {
 
         const nowTime = + new Date()
         const signer = await provider.getSigner();
-        const initAuth = getStore(INIT_STATE.authInfo)
+        const initAuth = getSavedAuth(INIT_STATE.authInfo)
         tempAmount = await getCTokenBalance(wallet.account)
 
         let tempInitAuth = INIT_STATE.authInfo
@@ -220,31 +227,37 @@ export default function Provider({ children }: any) {
     })();
   }, [wallet.status])
 
-  // set account balance
+  // set account balance & notifications
   useEffect(() => {
     (async () => {
-      let tempBalance = 0
+      try {
+        let tempBalance = 0
+        if (state.authInfo.logined) {
+          const token = state.authInfo.token
+          const result = await restApi.getUserInfo(token)
+          const tempNotifi = await restApi.getNotifications(token)
 
-      if (state.authInfo.logined) {
-        const token = state.authInfo.token
-        const result = await restApi.getUserInfo(token)
+          if (result.status) {
+            tempBalance = result?.info?.balance
+          }
 
-        if (result.status) {
-          tempBalance = result?.info?.balance
+          dispatch({
+            type: "notifications",
+            payload: tempNotifi
+          })
+
+          // request get gameStaking pool info
+          for (let i = 0; i < state.gamesList.length; i++) {
+            const gameInfo = state.gamesList[i];
+            const poolAddress = gameInfo.poolAddress
+            getStakingPoolInfo(poolAddress)
+          }
         }
 
-        // request get gameStaking pool info
-        for (let i = 0; i < state.gamesList.length; i++) {
-          const gameInfo = state.gamesList[i];
-          const poolAddress = gameInfo.poolAddress
-          getStakingPoolInfo(poolAddress)
-        }
+        dispatch({ type: "balance", payload: tempBalance });
+      } catch (error) {
+        console.log(error.message)
       }
-
-      dispatch({
-        type: "balance",
-        payload: tempBalance
-      });
     })()
   }, [state.authInfo.logined])
 
@@ -309,7 +322,7 @@ export default function Provider({ children }: any) {
       dispatch({
         type: 'stakePools',
         payload: {
-          ...tempStakePools,
+          ...tempStateData.stakePools,
           [poolAddress]: newPoolInfo
         }
       });

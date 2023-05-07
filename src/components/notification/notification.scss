@@ -1,0 +1,135 @@
+.notification-wrapper {
+  $color: #ffffff;
+  $bodyBG: #000000f7;
+  $overlayBG: #00000066;
+  $closeHover: #b8210dd3;
+
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+
+  .notifi-icon {
+    cursor: pointer;
+  }
+
+  .notifi-cotainer {
+    color: $color;
+    transition: 0.5s;
+
+    .notifi-overlay {
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      position: fixed;
+      background-color: $overlayBG;
+    }
+
+    .notifi-body {
+      top: 0;
+      right: 0;
+      width: 25vw;
+      height: 100vh;
+      max-width: 400px;
+      min-width: 250px;
+
+      gap: 20px;
+      display: flex;
+      position: fixed;
+      flex-direction: column;
+
+      font-size: 15px;
+      padding: 20px 25px;
+      background-color: $bodyBG;
+
+      z-index: 100003;
+      overflow-y: auto;
+      transition: 0.6s;
+
+      .notifi-close {
+        font-size: 1.6rem;
+        cursor: pointer;
+
+        &:hover {
+          color: $closeHover;
+        }
+      }
+
+      .notifi-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        .header-title {
+          opacity: 0.8;
+          font-size: 1rem;
+          text-align: right;
+          user-select: none;
+          cursor: pointer;
+
+          &:hover {
+            opacity: 0.6;
+          }
+        }
+      }
+
+      .notifi-count {
+        font-weight: 600;
+        font-size: 1.6rem;
+        text-align: center;
+      }
+
+      .notifi-items {
+        gap: 10px;
+        display: flex;
+        flex-direction: column;
+
+        .notifi-item {
+          gap: 5px;
+          display: flex;
+          position: relative;
+          flex-direction: column;
+          border-radius: 5px;
+
+          padding: 20px;
+          cursor: pointer;
+          user-select: none;
+          background-color: #242424;
+
+          .notifi-close {
+            top: 1rem;
+            right: 1rem;
+            position: absolute;
+          }
+
+          .notifi-item-title {
+            font-size: 1.2rem;
+          }
+
+          .notifi-item-content {
+            opacity: 0.6;
+            font-size: 1rem;
+            word-break: break-all;
+          }
+
+          .notifi-item-time {
+            opacity: 0.6;
+          }
+
+        }
+      }
+    }
+
+    &.notifi-hide {
+      .notifi-overlay {
+        display: none;
+      }
+
+      .notifi-body {
+        right: -200%;
+      }
+    }
+  }
+}

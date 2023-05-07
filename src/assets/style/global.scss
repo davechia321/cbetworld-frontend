@@ -8,3 +8,19 @@ html {
 .casino-game-logo {
   aspect-ratio: 6/8;
 }
+
+.referral-link {
+  gap: 5px;
+  display: flex;
+  max-width: 100%;
+  flex-direction: row;
+
+  p {
+    flex: 1;
+    max-width: 300px;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}

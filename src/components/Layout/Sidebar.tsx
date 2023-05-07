@@ -1,10 +1,14 @@
-import React, { useContext } from 'react'
-import { Link, useHistory } from 'react-router-dom';
+import React from 'react'
+import { Link } from 'react-router-dom'
+import styled from 'styled-components'
+
 import Icon from '../Icon';
-import styled, { ThemeContext } from 'styled-components'
+import { useBlockchainContext } from '../../providers';
 
 const Sidebar = () => {
-    const theme = useContext(ThemeContext)
+    const [state] = useBlockchainContext()
+    const { logined } = state.authInfo
+
     return <StyledSidebar>
         <Link className="menu" to="/casino">
             <div className="icon" >
@@ -20,28 +24,30 @@ const Sidebar = () => {
             <p className='p0 m0'>Stake</p>
         </Link>
 
-        <Link className="menu" to="/promotion">
+        {/* <Link className="menu" to="/promotion">
             <div className="icon" >
                 <Icon icon="Promotion" size={17} height={20} />
             </div>
             <p className='p0 m0'>Promotions</p>
-        </Link>
+        </Link> */}
 
-        {/* <Link className="menu" to="/affiliate">
-            <div className="icon" >
-                <Icon icon="Stake" size={20} />
-            </div>
-            <p className='p0 m0'>Sponsership</p>
-        </Link>
+        {logined && (
+            <Link className="menu" to="/affiliate">
+                <div className="icon" >
+                    <Icon icon="Stake" size={20} />
+                </div>
+                <p className='p0 m0'>Sponsership</p>
+            </Link>
+        )}
 
-        <Link className="menu" to="/blog">
+        {/* <Link className="menu" to="/blog">
             <div className="icon" >
                 <Icon icon="Blog" size={20} />
             </div>
             <p className='p0 m0'>Blog</p>
-        </Link>
+        </Link> */}
 
-        <Link className="menu" to="/support">
+        {/* <Link className="menu" to="/support">
             <div className="icon" >
                 <Icon icon="Support" size={20} />
             </div>

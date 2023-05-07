@@ -1,15 +1,21 @@
-import React, { useContext } from 'react'
-import styled, { ThemeContext } from 'styled-components'
-import Layout from '../components/Layout/Layout'
-import Icon from '../components/Icon';
-import Dropdown from '../components/Dropdown';
+import React from 'react';
+import { useContext, useEffect, useState } from 'react';
+import styled, { ThemeContext } from 'styled-components';
+import BeenhereOutlinedIcon from '@mui/icons-material/BeenhereOutlined';
 
 import "swiper/swiper.min.css";
 import "swiper/modules/free-mode/free-mode.min.css";
 import "swiper/modules/pagination/pagination.min.css";
-import '../assets/style/slider.css'
+import '../assets/style/slider.css';
 
-import line from '../assets/img/backline.webp'
+import config from '../config.json';
+import Icon from '../components/Icon';
+import { copyToClipboard } from '../util';
+import Dropdown from '../components/Dropdown';
+import line from '../assets/img/backline.webp';
+import { restApi } from '../providers/restapi';
+import Layout from '../components/Layout/Layout';
+import { useBlockchainContext } from '../providers';
 
 
 interface AffiliateInterface {
@@ -17,90 +23,139 @@ interface AffiliateInterface {
 	filter: string
 }
 
+const INITIAL_DATA = {
+	selectedTab: 1,
+	filter: 'deposit',
+}
+
 const Affiliate = () => {
 	// @ts-ignore
 	const theme = useContext(ThemeContext)
+	const [state] = useBlockchainContext()
+	const [referrals, setRefferrals] = useState<ReferralObject[]>([])
+	const [status, setStatus] = useState<AffiliateInterface>(INITIAL_DATA)
 
-	const [status, setStatus] = React.useState<AffiliateInterface>({
-		selectedTab: 1,
-		filter: 'deposit'
-	})
-	const updateStatus = (params: Partial<AffiliateInterface>) => setStatus({ ...status, ...params })
-	
+	const updateStatus = (params: Partial<AffiliateInterface>) => {
+		return setStatus({ ...status, ...params })
+	}
+
+	const linkCopy = () => {
+		let link = `${config.REACT_APP_FRONT_END}?rc=${state.authInfo.referralCode}`
+		copyToClipboard(link)
+	}
+
+	useEffect(() => {
+		(async () => {
+			let tempToken = state.authInfo.token
+			let tempReferral = await restApi.getReferredUsers(tempToken)
+			setRefferrals(tempReferral)
+		})()
+	}, [])
+
 	return (
 		<Layout>
 			<StyledFarmPanel>
 				<div className="backimg">
-					<img src= {line} alt="line-back" />
+					<img src={line} alt="line-back" />
 				</div>
+
 				<div className="container">
 					<h1>Affiliate program</h1>
-					<StyledPanel style={{zIndex: 100}}>
+
+					<StyledPanel style={{ zIndex: 100 }}>
 						<StyledTab>
-							<div className={`menu ${status.selectedTab === 1 ? 'active' : ''}`} onClick={() => {updateStatus({selectedTab: 1})}}>
+							<div className={`menu ${status.selectedTab === 1 ? 'active' : ''}`} onClick={() => { updateStatus({ selectedTab: 1 }) }}>
 								How it works
 							</div>
-							<div className={`menu ${status.selectedTab === 2 ? 'active' : ''}`} onClick={() => {updateStatus({selectedTab: 2})}}>
+							<div className={`menu ${status.selectedTab === 2 ? 'active' : ''}`} onClick={() => { updateStatus({ selectedTab: 2 }) }}>
 								Referred Users
 							</div>
 						</StyledTab>
-						{
-							status.selectedTab === 1 && <>
+
+						{status.selectedTab === 1 && (
+							<>
 								<p className='mt3'>
-								CBETWORLD is owned and operated by Medium Rare N.V., registration number: 145353, registered address: Fransche Bloemweg, 4 Willemstad Curaçao. Contact us at support@stake.com. Payment agent company is Medium Rare Limited with address 7-9 Riga Feraiou, LIZANTIA COURT, Office 310, Agioi Omologites, 1087 Nicosia, Cyprus and Registration number: HE 410775 Stake is authorized and regulated by the Government of Curacao and operates under License No. 8048/JAZ issued to Antillephone. Stake has passed all compliance and is legally authorized to conduct gaming operations for all games of chance and wagering.
+									CBETWORLD is owned and operated by Medium Rare N.V., registration number: 145353, registered address: Fransche Bloemweg, 4 Willemstad Curaçao. Contact us at support@stake.com. Payment agent company is Medium Rare Limited with address 7-9 Riga Feraiou, LIZANTIA COURT, Office 310, Agioi Omologites, 1087 Nicosia, Cyprus and Registration number: HE 410775 Stake is authorized and regulated by the Government of Curacao and operates under License No. 8048/JAZ issued to Antillephone. Stake has passed all compliance and is legally authorized to conduct gaming operations for all games of chance and wagering.
 								</p>
-								<h4 className='m0 mt3'>Referral Link</h4>
+
+								<h4 className='m0 mt3'>
+									Referral Link
+								</h4>
+
 								<div className="justify flex">
-									<div style={{backgroundColor: '#213648', borderRadius: '8px', margin: '8px 0', padding: '1rem'}} className='flex middle'>
-										<p className='m0 mr3'>Stack.com/234234234</p>
-										<span style={{color: theme.bluetext, cursor: 'pointer'}}><Icon icon = "Copy" height={22}></Icon></span>
+									<div className='flex middle referral-link'
+										style={{
+											backgroundColor: '#213648',
+											borderRadius: '8px',
+											margin: '8px 0',
+											padding: '1rem',
+										}}
+									>
+										<p className='m0'>
+											{config.REACT_APP_FRONT_END}?rc={state.authInfo.referralCode}
+										</p>
+
+										<span onClick={linkCopy}
+											style={{
+												color: theme.bluetext,
+												cursor: 'pointer'
+											}}
+										>
+											<Icon icon="Copy" height={22} />
+										</span>
 									</div>
-									<div style={{backgroundColor: '#213648', borderRadius: '8px', margin: '8px 0', padding: '1rem', cursor:'pointer'}} className='flex middle'>
+
+									<div style={{ backgroundColor: '#213648', borderRadius: '8px', margin: '8px 0', padding: '1rem', cursor: 'pointer' }} className='flex middle'>
 										Download Banners
 									</div>
 								</div>
 							</>
-						}
-						{
-							status.selectedTab ===2 && <>
+						)}
+
+						{status.selectedTab === 2 && (
+							<>
 								<p>Compaign Name</p>
+
 								<div className="row">
 									<div className="col-lg-4 col-sm-6">
-									<Dropdown
-										selectedKey={status.filter}
-										values={ 
-											[
-												{name: "Deposit Count", key: "deposit"},
-												{name: "Latest", key: "Latest"}
-											]
-										}
-										onChange={(key) => {updateStatus({filter: key})}}
+										<Dropdown
+											selectedKey={status.filter}
+											values={[
+												{ name: "Deposit Count", key: "deposit" },
+												{ name: "Latest", key: "Latest" }
+											]}
+											onChange={(key) => { updateStatus({ filter: key }) }}
 										// props={{style: {height: '100%', border: '1px solid' + theme.boxColor}}}
-									></Dropdown>
+										></Dropdown>
 									</div>
 								</div>
+
 								<div className="table mt3">
 									<div className="tr th">
 										<div className="td">Username</div>
 										<div className="td">Registred</div>
-										<div className="td">Total Deposits</div>
-										<div className="td">Last Seposits</div>
-										<div className="td">Wagered</div>
-										<div className="td">Commission</div>
+										<div className="td">Activate</div>
 									</div>
+
 									<div className="tbody">
-										<div className="tr">
-											<div className="td">Dice</div>
-											<div className="td">KKKKKK</div>
-											<div className="td">4534</div>
-											<div className="td">aaa</div>
-											<div className="td">fewrrw</div>
-											<div className="td">45345</div>
-										</div>
+										{referrals.map((userInfo: any, key: number) => (
+											<div className="tr">
+												<div className="td">{userInfo.name}</div>
+												<div className="td">{userInfo.registred}</div>
+
+												<div className="td">
+													{userInfo?.activate && (
+														<BeenhereOutlinedIcon style={{
+															color: '#15ad75'
+														}} />
+													)}
+												</div>
+											</div>
+										))}
 									</div>
 								</div>
 							</>
-						}
+						)}
 					</StyledPanel>
 				</div>
 			</StyledFarmPanel>

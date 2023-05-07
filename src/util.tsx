@@ -74,10 +74,12 @@ export const copyToClipboard = (text: string) => {
 	textField.select()
 	document.execCommand('copy')
 	textField.remove()
+
 	if (text.length > 40) {
 		text = text.substring(0, 15) + "..." + text.substring(text.length - 5);
 	}
-	tips("info", "Copied: " + text);
+
+	NotificationManager.info(text, "Copied");
 };
 
 export const ellipsis = (address: string, start: number = 6) => {
@@ -159,18 +161,18 @@ export const isByte32String = (address: string) => {
 
 
 /**
- * change data type from Number to BigNum
- * @param {Number} value - data that need to be change
- * @param {Number} d - decimals
+ * change data type from number to BigNum
+ * @param {number} value - data that need to be change
+ * @param {number} d - decimals
  */
 export const toBigNum = (value: string | number, d: number | undefined = 18) => {
 	return ethers.utils.parseUnits(Number(value).toFixed(d), d);
 }
 
 /**
-* change data type from BigNum to Number
+* change data type from BigNum to number
 * @param {ethers.BigNum} value - data that need to be change
-* @param {Number} d - decimals
+* @param {number} d - decimals
 */
 export const fromBigNum = (value: any, d: number | undefined = 18) => {
 	return parseFloat(ethers.utils.formatUnits(value, d));

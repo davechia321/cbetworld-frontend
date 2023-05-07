@@ -30,38 +30,10 @@ interface useStoreTypes extends StoreType {
     call(url: string, params?: any, headerParams?: any): Promise<ServerResponse | null>
 }
 
-interface StakingPoolInfo {
-    stakingAmount: number
-    total: number
-    poolBalance: number
-    symbol: any
-}
-
-interface StakingPoolInfos {
-    [key]: StakingPoolInfo
-}
-
-interface GameInfoObject {
-    name: string,
-    owner: string,
-    poolBalance: string,
-    poolAddress: string,
-    description: string,
-    gameImageUrl: string,
-    frontendurl: string,
-    backendurl: string,
-}
-
-interface BetHistoryObject {
-    type: String
-    gameID: Number
-    name: String
-    actor?: String
-    poolAddress: String
-    amount: Number
-    gameName: String
-    gameImageUrl: String
-    time?: String
+interface ReferralObject {
+    name: string
+    activate: Boolean
+    registred: string
 }
 
 declare module 'react-notifications';

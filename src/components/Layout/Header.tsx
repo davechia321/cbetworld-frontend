@@ -8,10 +8,11 @@ import detectEthereumProvider from '@metamask/detect-provider'
 import Icon from '../Icon';
 import Modal from '../Modal';
 import config from '../../config.json';
-import networks from '../../blockchain/networks.json';
-import { Now, tips, validateEmail, validateUsername } from '../../util';
-import { useBlockchainContext } from 'providers';
 import { restApi } from 'providers/restapi';
+import networks from '../../blockchain/networks.json';
+import { useBlockchainContext, getStore } from 'providers';
+import { Now, tips, validateEmail, validateUsername } from '../../util';
+import { Notification } from '../notification/notification';
 
 import logo from '../../assets/img/logo.webp'
 import bnb from '../../assets/img/bnb.svg'
@@ -81,7 +82,8 @@ const Header = () => {
 						account: data.address,
 						accountName: data.name,
 						accountMail: data.email,
-						lasttime: Now()
+						referralCode: data.referralCode,
+						lasttime: Now(),
 					})
 
 					tips("success", "Welcome to login");
@@ -118,13 +120,17 @@ const Header = () => {
 			if (email.trim() === "" || !validateEmail(email)) return tips("error", "Email format invalid");
 			if (name.trim() === "" || !validateUsername(name)) return tips("error", "Name format invalid");
 
+
 			dispatch({ type: "loading", payload: true })
 			const signature = await sign(signMessage + wallet.account)
+			const referralUser = getStore('rc')
+
 			const params = {
 				name: name,
 				email: email,
+				sign: signature,
 				address: wallet.account,
-				sign: signature
+				referralUser: referralUser
 			}
 
 			const result = await restApi.register(params)
@@ -156,6 +162,8 @@ const Header = () => {
 			accountName: '',
 			logined: false,
 			lasttime: 0,
+			referralCode: '',
+
 		})
 		updateStatus({ showWalletModal: false, showMenuModal: false })
 		wallet.reset()
@@ -343,10 +351,16 @@ const Header = () => {
 								</div>
 
 								<div className="menus">
-									<Link to="/profile" className='mr3'> <Icon icon="User" /> </Link>
-									<Link to="/chat" className='ml1 mr3'> <Icon icon="Chat" size={19} /> </Link>
+									<Link to="/profile" className='mr3'>
+										<Icon icon="User" />
+									</Link>
 
-									<div className='cursor ml1 mr3' style={{ color: '#7c7c7c' }} onClick={() => { logOut() }}>
+									<Notification />
+
+									<div className='cursor ml1 mr3'
+										style={{ color: '#7c7c7c' }}
+										onClick={() => { logOut() }}
+									>
 										<Icon icon="Logout" size={24} />
 									</div>
 								</div>
@@ -362,7 +376,10 @@ const Header = () => {
 					</div>
 				</div>
 
-				<div className='pointer' style={{ display: window.innerWidth < 768 ? 'flex' : 'none' }} onClick={() => { updateStatus({ showMenuModal: true }) }}>
+				<div className='pointer'
+					onClick={() => { updateStatus({ showMenuModal: true }) }}
+					style={{ display: window.innerWidth < 768 ? 'flex' : 'none' }}
+				>
 					<Icon icon='Menu' size={20} margin={14}></Icon>
 				</div>
 			</header>
@@ -403,7 +420,7 @@ const Header = () => {
 								<p className='p0 m0'>Stake</p>
 							</Link>
 
-							<Link to="/promotion"
+							{/* <Link to="/promotion"
 								className="menu"
 								onClick={() => { updateStatus({ showMenuModal: false }) }}
 							>
@@ -412,20 +429,22 @@ const Header = () => {
 								</div>
 
 								<p className='p0 m0'>Promotions</p>
-							</Link>
+							</Link> */}
 
-							{/* <Link to="/affiliate"
-								className="menu"
-								onClick={() => { updateStatus({ showMenuModal: false }) }}
-							>
-								<div className="icon" >
-									<Icon icon="Stake" size={20} />
-								</div>
+							{logined && (
+								<Link to="/affiliate"
+									className="menu"
+									onClick={() => { updateStatus({ showMenuModal: false }) }}
+								>
+									<div className="icon" >
+										<Icon icon="Stake" size={20} />
+									</div>
 
-								<p className='p0 m0'>Sponsership</p>
-							</Link>
+									<p className='p0 m0'>Sponsership</p>
+								</Link>
+							)}
 
-							<Link to="/blog"
+							{/* <Link to="/blog"
 								className="menu"
 								onClick={() => { updateStatus({ showMenuModal: false }) }}
 							>
@@ -434,9 +453,9 @@ const Header = () => {
 								</div>
 
 								<p className='p0 m0'>Blog</p>
-							</Link>
+							</Link> */}
 
-							<Link to="/support"
+							{/* <Link to="/support"
 								className="menu"
 								onClick={() => { updateStatus({ showMenuModal: false }) }}
 							>
@@ -451,9 +470,18 @@ const Header = () => {
 						<div className='mt3'>
 							{logined && (
 								<div className="flex middle center mt3 mb3">
-									<Link to="/" className='mr3'> <Icon icon="User" /> </Link>
-									<Link to="/" className='ml1 mr3'> <Icon icon="Chat" size={19} /> </Link>
-									<div className='cursor ml1 mr3' style={{ color: '#7c7c7c' }} onClick={() => { logOut() }}>
+									<Link to="/" className='mr3'>
+										<Icon icon="User" />
+									</Link>
+
+									<Link to="/" className='ml1 mr3'>
+										<Icon icon="Chat" size={19} />
+									</Link>
+
+									<div className='cursor ml1 mr3'
+										style={{ color: '#7c7c7c' }}
+										onClick={() => { logOut() }}
+									>
 										<Icon icon="Logout" size={24} />
 									</div>
 								</div>
