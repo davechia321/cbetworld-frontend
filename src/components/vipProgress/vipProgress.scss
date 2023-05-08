@@ -1,0 +1,57 @@
+.vipProgress-wrapper {
+  gap: 20px;
+  display: flex;
+  flex-direction: column;
+
+  p {
+    margin: unset;
+    padding: unset;
+  }
+
+  .vip-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .vip-content {
+    gap: 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    .vip-icons,
+    .vip-levels {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+}
+
+.dailyBonus-wrapper {
+  user-select: none;
+
+  .active-bonus {
+    box-shadow: 0 0 15px #91035ffd !important;
+    background: linear-gradient(180deg, #ce2749d8 0.00%, #ff05a8 100.00%) !important;
+
+    &:hover {
+      opacity: 0.8;
+      box-shadow: 0 0 15px #91035ffd !important;
+    }
+  }
+
+  .dailyBonus-btn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px !important;
+
+    svg {
+      color: #00d57c;
+      filter: drop-shadow(0 0 5px #06a36f);
+    }
+  }
+}

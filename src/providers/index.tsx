@@ -40,8 +40,16 @@ export const removeStore = (key: string = '') => {
 }
 
 const INIT_STATE: InitStateObject = {
-  amount: 0,
+  level: 0,
   balance: 0,
+  levelProgress: 0,
+
+  dailyBonus: {
+    available: false,
+    bonusDay: 0,
+  },
+
+  amount: 0,
   signer: null,
   provider: null,
   account: null,
@@ -231,14 +239,30 @@ export default function Provider({ children }: any) {
   useEffect(() => {
     (async () => {
       try {
+        let tempLevel = 0
         let tempBalance = 0
+        let tempLevelProgress = 0
+
         if (state.authInfo.logined) {
           const token = state.authInfo.token
           const result = await restApi.getUserInfo(token)
           const tempNotifi = await restApi.getNotifications(token)
+          const tempDailyData = await restApi.getDailyBonusData(token)
 
           if (result.status) {
-            tempBalance = result?.info?.balance
+            const userInfo = result?.info
+            const progress = Number(userInfo?.levelProgress)
+
+            tempLevel = userInfo?.level
+            tempBalance = userInfo?.balance
+            tempLevelProgress = progress || 0
+          }
+
+          if (!!tempDailyData) {
+            dispatch({
+              type: "dailyBonus",
+              payload: tempDailyData
+            })
           }
 
           dispatch({
@@ -254,7 +278,9 @@ export default function Provider({ children }: any) {
           }
         }
 
+        dispatch({ type: "level", payload: tempLevel });
         dispatch({ type: "balance", payload: tempBalance });
+        dispatch({ type: "levelProgress", payload: tempLevelProgress });
       } catch (error) {
         console.log(error.message)
       }

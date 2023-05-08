@@ -164,7 +164,7 @@ const FarmDetail = () => {
 										<div className="col-lg-3 col-6">
 											<p>Staking amount</p>
 											<p className='m0'>
-												{stakeInfo.stakingAmount.toFixed(2)} CBC
+												{stakeInfo.stakingAmount.toFixed(2)} SCBC
 											</p>
 										</div>
 

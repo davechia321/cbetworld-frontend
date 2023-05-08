@@ -34,9 +34,17 @@ interface NotifiObject {
 }
 
 interface InitStateObject {
+  level: number
+  balance: number
+  levelProgress: number
+
+  dailyBonus: {
+    available: boolean
+    bonusDay: number
+  }
+
   provider: any
   amount: number
-  balance: number
   loading: boolean
   signer: string | null
   account: string | null

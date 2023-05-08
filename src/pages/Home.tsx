@@ -1,54 +1,33 @@
-import React, { useContext, useEffect, useState } from 'react'
-import styled, { ThemeContext } from 'styled-components'
+import React from 'react';
+import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { Swiper, SwiperSlide } from 'swiper/react/swiper-react.js';
+import { useEffect, useState, memo } from 'react';
 import { FreeMode, Pagination, Autoplay } from "swiper";
-import Layout from '../components/Layout/Layout'
-import Progress from '../components/Progress'
-import Icon from '../components/Icon'
+import { Swiper, SwiperSlide } from 'swiper/react/swiper-react.js';
+
+import Icon from '../components/Icon';
 import Dropdown from '../components/Dropdown';
-import Modal from '../components/Modal';
+import Layout from '../components/Layout/Layout';
+import { useBlockchainContext } from '../providers';
+import { VipProgress } from '../components/vipProgress/vipProgress';
+import { VipProgressModal } from '../components/vipProgress/vipProgress';
 
 import "swiper/swiper.min.css";
 import "swiper/modules/free-mode/free-mode.min.css";
 import "swiper/modules/pagination/pagination.min.css";
 import '../assets/style/slider.css'
 
-import casino from '../assets/img/casinoback.png'
 import line from '../assets/img/backline.webp'
-import mine from '../assets/img/mine.webp'
-import hilo from '../assets/img/hilo.webp'
-import diamond from '../assets/img/diamond.webp'
-import shootout from '../assets/img/shootout.webp'
-import limbo from '../assets/img/limbo.webp'
-import bitcoin from '../assets/img/bnb.svg'
-import vip from '../assets/img/vip.webp'
-import bonusDiamond from '../assets/img/diamon.png'
-import button from '../assets/img/button.webp'
-import bonus from '../assets/img/bonus.webp'
-import star from '../assets/img/star.png'
-import { useBlockchainContext } from 'providers';
+import cbcToken from '../assets/img/cbcToken.png'
+import casino from '../assets/img/casinoback.png'
 
-interface HomeInterface {
-	sortType: string
-	showVIPModal: boolean
-	selectedProgressModal: number
-}
-
-export const Home = () => {
-	// @ts-ignore
-	const theme = useContext(ThemeContext)
+export const Home = memo(() => {
 	const [state] = useBlockchainContext();
 
-	const [status, setStatus] = React.useState<HomeInterface>({
-		sortType: "popular",
-		showVIPModal: false,
-		selectedProgressModal: 2
-	})
-
-	const updateStatus = (params: Partial<HomeInterface>) => setStatus({ ...status, ...params })
-
 	const [gamesList, setGamesList] = useState([])
+	const [showVip, setShowVip] = useState<boolean>(false)
+	const [sortType, setsortType] = useState<string>('popular')
+
 	useEffect(() => {
 		let tempList = state?.gamesList;
 		if (tempList?.length > 0) {
@@ -67,29 +46,11 @@ export const Home = () => {
 
 				<div className="container">
 					<div className="row">
-						<div className="col-lg-4 col-sm-12" onClick={() => { updateStatus({ showVIPModal: true }) }}>
+						<div onClick={() => { setShowVip(true) }}
+							className="col-lg-4 col-sm-12 cursor-pointer"
+						>
 							<h2>Welcome back, <span className='blue'>Loganworld</span></h2>
-
-							<div className="justify middle">
-								<p>Your VIP Progress</p>
-								<p className='blue'>4.10%</p>
-							</div>
-
-							<Progress value={50} />
-							<div className="justify mt3">
-								<div className='grey'>
-									<Icon icon="Star" size={24} />
-								</div>
-
-								<div style={{ color: '#C7B318' }}>
-									<Icon icon="Star" size={24} />
-								</div>
-							</div>
-
-							<div className="justify">
-								<p className='m0 grey'>None</p>
-								<p className='m0 grey'>Bronze</p>
-							</div>
+							<VipProgress />
 						</div>
 
 						<div className="col-lg-8 col-sm-12 flex center middle">
@@ -106,27 +67,30 @@ export const Home = () => {
 							<div className="icon">
 								<Icon icon="Search" size={20} height={22} marginLeft={20} />
 							</div>
+
 							<input type="text" placeholder='Search your game' />
 							<button>VIEW ALL</button>
 						</div>
 
 						<div className="flex middle sort right">
 							<div className="flex middle mr3">
-								<Icon icon="Sort" height={25} size={16} margin={10} marginLeft={10} />
+								<Icon size={16}
+									icon="Sort"
+									height={25}
+									margin={10}
+									marginLeft={10}
+								/>
+
 								<p>Sort By</p>
 							</div>
 
-							<Dropdown
-								selectedKey={status.sortType}
-								values={
-									[
-										{ name: "Popular", key: "popular" },
-										{ name: "Latest", key: "Latest" }
-									]
-								}
-								onChange={(key) => { updateStatus({ sortType: key }) }}
-							// props={{style: {height: '100%', border: '1px solid' + theme.boxColor}}}
-							></Dropdown>
+							<Dropdown selectedKey={sortType}
+								onChange={(key: string) => { setsortType(key) }}
+								values={[
+									{ name: "Popular", key: "popular" },
+									{ name: "Latest", key: "Latest" }
+								]}
+							/>
 						</div>
 					</div>
 
@@ -168,180 +132,57 @@ export const Home = () => {
 
 			<BetHistorys />
 
-			<Modal show={status.showVIPModal}
-				onClose={() => { updateStatus({ showVIPModal: false }) }}
-			>
-				<div className="flex center mt1">
-					<StyledVIPTab>
-						<div className={`menu ${status.selectedProgressModal === 1 ? 'active' : ''}`} onClick={() => { updateStatus({ selectedProgressModal: 1 }) }}>
-							How it work
-						</div>
-
-						<div className={`menu ${status.selectedProgressModal === 2 ? 'active' : ''}`} onClick={() => { updateStatus({ selectedProgressModal: 2 }) }}>
-							VIP progress
-						</div>
-
-						<div className={`menu ${status.selectedProgressModal === 3 ? 'active' : ''}`} onClick={() => { updateStatus({ selectedProgressModal: 3 }) }}>
-							Daily Bonous
-						</div>
-					</StyledVIPTab>
-				</div>
-
-				{status.selectedProgressModal === 1 && (
-					<>
-						<div style={{ padding: '0 0 0 1rem', borderLeft: '1px solid rgba(255,255,255, 0.3)', position: 'relative' }} className='mt3'>
-							<div style={{ position: 'absolute', left: '-11px', top: '-1px', backgroundColor: theme.modalBg, width: '22px', height: '22px', borderRadius: '50%', border: '1px solid rgba(255,255,255, 0.3)' }}></div>
-							<h4 style={{ color: '#cfcfcf' }} className='m0 '>Step 1</h4>
-							<p style={{ color: '#cfcfcf' }} className='m0 p0 pb3'>Your progress is a sum accumulated through your wager on both our casino and sportsbook. Increasing through the tiers entitles you to bigger rewards and exclusive VIP treatment.</p>
-						</div>
-
-						<div style={{ padding: '0 0 0 1rem', borderLeft: '1px solid rgba(255,255,255, 0.3)', position: 'relative' }}>
-							<div style={{ position: 'absolute', left: '-11px', top: '-1px', backgroundColor: theme.modalBg, width: '22px', height: '22px', borderRadius: '50%', border: '1px solid rgba(255,255,255, 0.3)' }}></div>
-							<h4 style={{ color: '#cfcfcf' }} className='m0 '>Step 2</h4>
-							<p style={{ color: '#cfcfcf' }} className='m0 p0 pb3'>Your progress is a sum accumulated through your wager on both our casino and sportsbook. Increasing through the tiers entitles you to bigger rewards and exclusive VIP treatment.</p>
-						</div>
-
-						<div style={{ padding: '0 0 0 1rem', borderLeft: '1px solid rgba(255,255,255, 0.3)', position: 'relative' }}>
-							<div style={{ position: 'absolute', left: '-11px', top: '-1px', backgroundColor: theme.modalBg, width: '22px', height: '22px', borderRadius: '50%', border: '1px solid rgba(255,255,255, 0.3)' }}></div>
-							<h4 style={{ color: '#cfcfcf' }} className='m0'>Step 3</h4>
-							<p style={{ color: '#cfcfcf' }} className='m0 p0 mb5'>Your progress is a sum accumulated through your wager on both our casino and sportsbook. Increasing through the tiers entitles you to bigger rewards and exclusive VIP treatment.</p>
-						</div>
-					</>
-				)}
-
-				{status.selectedProgressModal === 2 && (
-					<>
-						<div className="flex center mt1">
-							<img src={vip} alt="vip" style={{ width: '250px', objectFit: 'cover' }} />
-						</div>
-
-						<div className="justify middle">
-							<p className='m0'>Your VIP Progress</p>
-							<p className='blue m0'>4.10%</p>
-						</div>
-
-						<Progress value={50} />
-						<div className="justify mt3">
-							<div className='grey'>
-								<Icon icon="Star" size={24} />
-							</div>
-
-							<div style={{ color: '#C7B318' }}>
-								<Icon icon="Star" size={24} />
-							</div>
-						</div>
-
-						<div className="justify">
-							<p className='m0 grey'>None</p>
-							<p className='m0 grey'>Bronze</p>
-						</div>
-
-						<p style={{ color: '#cfcfcf' }}>
-							Your progress is a sum accumulated through your wager on both our casino and sportsbook. Increasing through the tiers entitles you to bigger rewards and exclusive VIP treatment.
-						</p>
-					</>
-				)}
-
-				{status.selectedProgressModal === 3 && (
-					<>
-						<StyledBonusPanel className='mt3'>
-							<div className="header">
-								<div className="flex middle center">
-									<div className="flex wrap">
-										<img src={star} alt="star" style={{ width: '30px', margin: '2px' }} />
-										<img src={star} alt="star" style={{ width: '30px', margin: '2px' }} />
-										<img src={star} alt="star" style={{ width: '30px', margin: '2px' }} />
-									</div>
-
-									<img src={bonus} alt="bonus" style={{ width: '150px', height: '100px', objectFit: 'cover' }} />
-									<div className="flex wrap right">
-										<img src={star} alt="star" style={{ width: '30px', margin: '2px' }} />
-										<img src={star} alt="star" style={{ width: '30px', margin: '2px' }} />
-										<img src={star} alt="star" style={{ width: '30px', margin: '2px' }} />
-									</div>
-								</div>
-							</div>
-
-							<div className="card-panel">
-								<div className="card">
-									<p>1 Day</p>
-									<div className="diamond">
-										<img src={bonusDiamond} alt="diamond" />
-									</div>
-									<div className="bonus" style={{ backgroundImage: ` url(${button})`, backgroundSize: '100% 100%' }}>100</div>
-								</div>
-
-								<div className="card">
-									<p>2 Day</p>
-									<div className="diamond">
-										<img src={bonusDiamond} alt="diamond" />
-									</div>
-									<div className="bonus" style={{ backgroundImage: ` url(${button})`, backgroundSize: '100% 100%' }}>200</div>
-								</div>
-
-								<div className="card">
-									<p>3 Day</p>
-									<div className="diamond">
-										<img src={bonusDiamond} alt="diamond" />
-									</div>
-									<div className="bonus" style={{ backgroundImage: ` url(${button})`, backgroundSize: '100% 100%' }}>300</div>
-								</div>
-
-								<div className="card">
-									<p>4 Day</p>
-									<div className="diamond">
-										<img src={bonusDiamond} alt="diamond" />
-									</div>
-									<div className="bonus" style={{ backgroundImage: ` url(${button})`, backgroundSize: '100% 100%' }}>400</div>
-								</div>
-
-								<div className="card">
-									<p>5 Day</p>
-									<div className="diamond">
-										<img src={bonusDiamond} alt="diamond" />
-									</div>
-									<div className="bonus" style={{ backgroundImage: ` url(${button})`, backgroundSize: '100% 100%' }}>500</div>
-								</div>
-							</div>
-						</StyledBonusPanel>
-					</>
-				)}
-			</Modal>
+			<VipProgressModal showModal={showVip}
+				closeModal={() => { setShowVip(false) }}
+			/>
 		</Layout>
 	)
-}
+})
 
 export const BetHistorys = () => {
 	const [state] = useBlockchainContext();
-	const [activeTap, setActiveTap] = useState<number>(1)
+	const [myBetTap, setMyBetTap] = useState<Boolean>(false)
 	const [betHistory, setBetHistory] = useState<BetHistoryObject[]>([])
 
 	useEffect(() => {
-		setBetHistory(state.betHistorys)
-	}, [state.betHistorys])
+		let tempShowLists = []
+		let tempHistorys = state.betHistorys
+		let userName = state.authInfo.accountName
+
+		if (myBetTap) {
+			tempShowLists = tempHistorys.filter((data: BetHistoryObject) => {
+				return data.name === userName
+			})
+		} else tempShowLists = tempHistorys
+
+		setBetHistory(tempShowLists)
+	}, [state.betHistorys, myBetTap])
+
+	useEffect(() => {
+		if (!state.authInfo.logined) {
+			if (myBetTap) {
+				setMyBetTap(false)
+			}
+		}
+	}, [state.authInfo.logined])
+
+	const activeMybetTap = () => { setMyBetTap(true) }
+	const unActiveMybetTap = () => { setMyBetTap(false) }
 
 	return (
 		<StyledBetPanel>
 			<div className="container">
 				<div className="panel">
 					<div className="tab-list">
-						<div onClick={() => { setActiveTap(1) }}
-							className={`tab-menu ${activeTap === 1 ? 'active' : ''}`}
-						>
-							My Bets
-						</div>
-
-						<div onClick={() => { setActiveTap(2) }}
-							className={`tab-menu ${activeTap === 2 ? 'active' : ''}`}
-						>
+						<div className={`tab-menu ${!myBetTap && 'active'}`} onClick={unActiveMybetTap}>
 							Casino Bets
 						</div>
 
-						<div onClick={() => { setActiveTap(3) }}
-							className={`tab-menu ${activeTap === 3 ? 'active' : ''}`}
-						>
-							Race Leaderboard
-						</div>
+						{state.authInfo.logined && (
+							<div className={`tab-menu ${myBetTap && ('active')}`} onClick={activeMybetTap}>
+								My Bets
+							</div>
+						)}
 					</div>
 
 					<div className="table mt3">
@@ -380,98 +221,14 @@ const BetTableItem = ({ history }: { history: BetHistoryObject }) => {
 					{history.amount.toFixed(2)}
 				</span>
 
-				<img alt="coin-img"
-					src={bitcoin}
+				<img src={cbcToken} alt="coin-img"
 					style={{ margin: '0 8px' }}
+					className='cbc-token'
 				/>
 			</div>
 		</div>
 	)
 }
-
-const StyledBonusPanel = styled.div`
-	border-radius: 2rem;
-	background: #ff7e32;
-	background: linear-gradient(180deg, #ff7e32 0.00%, #fb345b 100.00%);
-	padding: 1rem 0;
-	.card-panel{
-		display: grid;
-		grid-template-columns: auto auto auto auto auto;
-		grid-gap: 4px;
-		border-radius: 1rem;
-		background-color: rgba(0, 0, 0, 0.2);
-		padding: 8px;
-		margin: 8px 4px;
-		@media (max-width: 768px) {
-			grid-template-columns: auto auto auto;
-		}
-		.card {
-			background: #ff7e32;
-			background: linear-gradient(180deg, #ff7e32 0.00%, #fb345b 100.00%);
-			border-radius: 1rem  1rem 1px 1px;
-			text-align: center;
-			cursor: pointer;
-			.diamond{
-				margin: 1rem auto;
-				width: 50px;
-				height: 50px;
-				border-radius: 50%;
-				background-color: rgba(0, 0, 0, 0.2);
-				padding: 1rem;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				img {
-					width: 40px;
-					object-fit: cover;
-				}
-			}
-			p{
-				font-weight: bold;
-			}
-			.bonus{
-				font-weight: bold;
-				text-align: center;
-				cursor: pointer;
-				padding: 6px;
-			}
-			transition: 0.2s;
-			&:hover {
-				transform: translateY(-2px);
-				box-shadow: 0 1px 3px #000000ab;
-			}
-		}
-	}
-`
-
-const StyledVIPTab = styled.div`
-	background-color: #021321;
-	padding: 4px 0;
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	border-radius: 45px;
-	@media (max-width: 768px) {
-		justify-content: center;
-		padding: 8px;
-	}
-	.menu{
-		cursor: pointer;
-		margin: 0 4px;
-		border-radius: 45px;
-		background-color: transparent;
-		color:  ${({ theme }) => (theme.grey)};
-		padding: 10px 1rem;
-		&.active {
-			background-color: #154269;
-			color: white;
-		}
-		&:hover {
-			background-color: #054269;
-			color: white;
-		}
-	}
-`
 
 const StyledBetPanel = styled.div`
 	background: #081623;

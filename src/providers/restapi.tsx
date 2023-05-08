@@ -129,4 +129,33 @@ export const restApi = {
       return false;
     }
   },
+
+  getDailyBonusData: async (authToken: string) => {
+    try {
+      const result = await axios.post('/api/getDailyBonusData', {}, {
+        headers: { "authorization": authToken }
+      })
+
+      return result?.data;
+    } catch (error) {
+      console.log(error.message)
+      return false;
+    }
+  },
+
+  getDailyBonus: async (authToken: string) => {
+    try {
+      const result = await axios.post('/api/getDailyBonus', {}, {
+        headers: { "authorization": authToken }
+      })
+
+      tips("info", "Daily bonus request successed");
+
+      return result?.data;
+    } catch (error) {
+      console.log(error.message)
+      tips("error", "Daily bonus request failed");
+      return false;
+    }
+  }
 };

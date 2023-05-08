@@ -4,9 +4,9 @@ interface ProgressInterface {
 	value: number
 }
 
-export default function Progress({value}: ProgressInterface) {
+export default function Progress({ value }: ProgressInterface) {
 	// @ts-ignore
-	
+
 	const StyledProgress = styled.div`
 		width: 100%;
 		background-color: #001629;
@@ -27,10 +27,10 @@ export default function Progress({value}: ProgressInterface) {
 				-o-animation: fadein 1s; /* Opera < 12.1 */
 					animation: fadein 1s;
 		}
-		@keyframes fadein {
-			from { width: 0; }
-			to   { opacity: 1; }
-		}
+		// @keyframes fadein {
+		// 	from { width: 0; }
+		// 	to   { opacity: 1; }
+		// }
 		@media (max-width: 768px) {
 			height: 10px
 		}
@@ -40,9 +40,9 @@ export default function Progress({value}: ProgressInterface) {
 	return <>
 		{
 			<StyledProgress>
-				<div className="line" style={{width: value + "%"}}></div>
+				<div className="line" style={{ width: value + "%" }}></div>
 			</StyledProgress>
 		}
 	</>
-	
+
 }

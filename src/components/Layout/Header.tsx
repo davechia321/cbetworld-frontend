@@ -11,11 +11,12 @@ import config from '../../config.json';
 import { restApi } from 'providers/restapi';
 import networks from '../../blockchain/networks.json';
 import { useBlockchainContext, getStore } from 'providers';
-import { Now, tips, validateEmail, validateUsername } from '../../util';
 import { Notification } from '../notification/notification';
+import { VipProgressModal } from '../vipProgress/vipProgress';
+import { Now, tips, validateEmail, validateUsername } from '../../util';
 
 import logo from '../../assets/img/logo.webp'
-import bnb from '../../assets/img/bnb.svg'
+import cbcToken from '../../assets/img/cbcToken.png'
 
 interface HeaderInterface {
 	showLoginModal: boolean
@@ -36,6 +37,7 @@ const Header = () => {
 	const [state, { dispatch, authUpdate, deposit }] = useBlockchainContext()
 	const { logined, token } = state.authInfo
 
+	const [showVip, setShowVip] = useState<boolean>(false)
 	const [status, setStatus] = React.useState<HeaderInterface>({
 		showLoginModal: false,
 		showRegisterModal: false,
@@ -328,8 +330,11 @@ const Header = () => {
 						{logined && (
 							<div className='balance' style={{ display: window.innerWidth > 1280 ? 'flex' : 'none' }}>
 								<div className="flex middle coin">
-									{state?.balance || 0}
-									<img src={bnb} alt='coin' style={{ marginLeft: '8px' }} />
+									{state?.balance.toFixed(3) || 0}
+									<img src={cbcToken} alt='coin'
+										style={{ marginLeft: '8px' }}
+										className='cbc-token'
+									/>
 								</div>
 
 								<div className="wallet"
@@ -351,9 +356,11 @@ const Header = () => {
 								</div>
 
 								<div className="menus">
-									<Link to="/profile" className='mr3'>
+									<div className='mr3 cursor-pointer'
+										onClick={() => { setShowVip(true) }}
+									>
 										<Icon icon="User" />
-									</Link>
+									</div>
 
 									<Notification />
 
@@ -497,8 +504,11 @@ const Header = () => {
 							{logined && (
 								<div className='balance'>
 									<div className="flex middle coin">
-										{state?.balance || 0}
-										<img src={bnb} alt='coin' style={{ marginLeft: '8px' }} />
+										{state?.balance.toFixed(3) || 0}
+										<img src={cbcToken} alt='coin'
+											style={{ marginLeft: '8px' }}
+											className='cbc-token'
+										/>
 									</div>
 									<div className="wallet" onClick={() => { updateStatus({ showWalletModal: true }) }}>Wallet</div>
 								</div>
@@ -666,6 +676,10 @@ const Header = () => {
 					</>
 				)}
 			</Modal>
+
+			<VipProgressModal showModal={showVip}
+				closeModal={() => { setShowVip(false) }}
+			/>
 		</StyledHeader>
 	)
 };

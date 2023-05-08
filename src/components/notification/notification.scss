@@ -25,11 +25,10 @@
     }
 
     .notifi-actived {
-      animation: pulse 0.75s infinite;
+      animation: pulse 1s infinite;
     }
 
     @keyframes pulse {
-
       0% {
         color: #0f9e9e;
         filter: drop-shadow($shadowSize $shadow*8 #0f9e9e);
