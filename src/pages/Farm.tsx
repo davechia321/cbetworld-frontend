@@ -61,7 +61,7 @@ const Farm = () => {
 							</h4>
 
 							<h4 style={{ color: 'white', backgroundColor: theme.dropdown, padding: '1rem 1.2rem', borderRadius: '0 8px 8px 0' }}>
-								{totalStake.toFixed(2)} <span className='blue'>CBT</span>
+								{totalStake.toFixed(2)} <span className='blue'>CBC</span>
 							</h4>
 						</div>
 					</div>
