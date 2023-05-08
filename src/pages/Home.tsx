@@ -24,18 +24,26 @@ import casino from '../assets/img/casinoback.png'
 export const Home = memo(() => {
 	const [state] = useBlockchainContext();
 
-	const [gamesList, setGamesList] = useState([])
 	const [showVip, setShowVip] = useState<boolean>(false)
 	const [sortType, setsortType] = useState<string>('popular')
+	const [gamesList, setGamesList] = useState<GameInfoObject[]>([])
+	const [searchGame, setSearchGame] = useState<string>('')
 
 	useEffect(() => {
+		getGamesList()
+	}, [state?.gamesList, searchGame])
+
+	const getGamesList = async () => {
 		let tempList = state?.gamesList;
-		if (tempList?.length > 0) {
-			setGamesList(tempList)
-		} else if (gamesList?.length !== 0) {
-			setGamesList([])
-		}
-	}, [state?.gamesList])
+
+		tempList = tempList.filter((data: GameInfoObject) => {
+			let tempName = data.name.toLowerCase()
+			let searchName = searchGame.toLowerCase()
+			return tempName.includes(searchName)
+		})
+
+		setGamesList(tempList)
+	}
 
 	return (
 		<Layout>
@@ -65,10 +73,20 @@ export const Home = memo(() => {
 					<div className="search-bar mb3">
 						<div className="search-input">
 							<div className="icon">
-								<Icon icon="Search" size={20} height={22} marginLeft={20} />
+								<Icon size={20}
+									icon="Search"
+									marginLeft={20}
+									height={22}
+								/>
 							</div>
 
-							<input type="text" placeholder='Search your game' />
+							<input type="text"
+								value={searchGame}
+								placeholder='Search your game'
+								onChange={({ target }: any) => {
+									setSearchGame(target.value)
+								}}
+							/>
 							<button>VIEW ALL</button>
 						</div>
 
@@ -95,7 +113,7 @@ export const Home = memo(() => {
 					</div>
 
 					<Swiper
-						loop={true}
+						loop={false}
 						freeMode={true}
 						navigation={true}
 						spaceBetween={10}

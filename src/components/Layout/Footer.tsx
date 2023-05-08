@@ -2,16 +2,15 @@ import React, { useContext } from 'react'
 import { Link, useHistory } from 'react-router-dom';
 import styled, { ThemeContext } from 'styled-components'
 
-import logo from '../../assets/img/logo.webp'
+import logoImg from '../../assets/img/logo.png'
 
 const Footer = () => {
     const theme = useContext(ThemeContext)
     return <StyledFooter>
         <div className="container">
             <div className="info">
-               <Link className="logo" to={"/"}>
-                    <img src= {logo} />
-                    <h2>CBETWORLD</h2>
+                <Link className="logo-img" to={"/"}>
+                    <img src={logoImg} />
                 </Link>
                 <p className='mr3'>© 2023 CBETWORLD | All Rights Reserved.</p>
             </div>
@@ -41,12 +40,13 @@ const StyledFooter = styled.div`
             display: block;
         }
     }
-    .logo{
+    .logo-img{
         display: flex;
         align-items: center;
         img {
-            width: 60px;
+            height: 60px;
         }
+        
         text-decoration: none;
         color: ${({ theme }) => (theme.white)};
     }

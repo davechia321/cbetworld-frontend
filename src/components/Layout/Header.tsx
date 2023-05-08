@@ -15,7 +15,7 @@ import { Notification } from '../notification/notification';
 import { VipProgressModal } from '../vipProgress/vipProgress';
 import { Now, tips, validateEmail, validateUsername } from '../../util';
 
-import logo from '../../assets/img/logo.webp'
+import logoImg from '../../assets/img/logo.png'
 import cbcToken from '../../assets/img/cbcToken.png'
 
 interface HeaderInterface {
@@ -317,9 +317,8 @@ const Header = () => {
 	return (
 		<StyledHeader>
 			<header>
-				<Link className="logo" to={"/"}>
-					<img src={logo} />
-					<h2>CBETWORLD</h2>
+				<Link className="logo-img" to={"/"}>
+					<img src={logoImg} />
 				</Link>
 
 				<div className="container">
@@ -959,21 +958,19 @@ const StyledHeader = styled.div`
 			}
 		}
 	}
-	.logo{
+	.logo-img{
 		display: flex;
 		align-items: center;
 		margin: 0 1rem;
 		img {
-			width: 60px;
+			height: 50px;
 		}
+		
 		text-decoration: none;
 		color: ${({ theme }) => (theme.white)};
 		@media (max-width: 768px) {
 			img {
-				width: 60px;
-			}
-			h2 {
-				font-size: 1.4rem;
+				height: 45px;
 			}
 		}
 	}

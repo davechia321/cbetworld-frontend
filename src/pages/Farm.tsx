@@ -67,16 +67,14 @@ const Farm = () => {
 					</div>
 
 					<Swiper
-						slidesPerView={window.innerWidth / 300}
-						spaceBetween={10}
+						loop={false}
 						freeMode={true}
-						pagination={{
-							clickable: true
-						}}
 						navigation={true}
+						spaceBetween={10}
+						pagination={{ clickable: true }}
+						slidesPerView={window.innerWidth / 300}
 						modules={[FreeMode, Pagination, Autoplay]}
 						className="mySwiper"
-						loop={true}
 						autoplay={{
 							delay: 2000,
 							disableOnInteraction: false
