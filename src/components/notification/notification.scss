@@ -10,7 +10,51 @@
   align-items: center;
 
   .notifi-icon {
+    $shadow : 1px;
+    $shadowSize: 1px 1px;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
     cursor: pointer;
+
+    svg {
+      color: #7c7c7c;
+      font-size: 25px;
+    }
+
+    .notifi-actived {
+      animation: pulse 0.75s infinite;
+    }
+
+    @keyframes pulse {
+
+      0% {
+        color: #0f9e9e;
+        filter: drop-shadow($shadowSize $shadow*8 #0f9e9e);
+      }
+
+      25% {
+        color: #06e4e4;
+        filter: drop-shadow($shadowSize $shadow*10 #06e4e4);
+      }
+
+      50% {
+        color: #04c9c9;
+        filter: drop-shadow($shadowSize $shadow*8 #04c9c9);
+      }
+
+      75% {
+        color: #048b8b;
+        filter: drop-shadow($shadowSize $shadow*5 #048b8b);
+      }
+
+      100% {
+        color: #038d8d;
+        filter: drop-shadow($shadowSize $shadow*3 #038d8d);
+      }
+    }
   }
 
   .notifi-cotainer {

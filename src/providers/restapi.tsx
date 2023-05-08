@@ -35,7 +35,7 @@ export const restApi = {
 
       const data = result?.data
       if (!!data?.status) {
-        tips("success", 'Withdraw request success');
+        tips("info", 'Withdraw request success');
       } else if (data.message) {
         tips("error", data.message);
       }

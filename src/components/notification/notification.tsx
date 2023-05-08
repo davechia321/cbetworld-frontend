@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import React, { useEffect, useState } from 'react';
 import CloseIcon from '@mui/icons-material/Close';
+import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
+import MarkChatUnreadIcon from '@mui/icons-material/MarkChatUnread';
 
 import './notification.scss'
-import Icon from '../Icon';
 import { useBlockchainContext } from 'providers';
 import { restApi } from 'providers/restapi';
 
@@ -20,6 +20,10 @@ export const Notification = () => {
   const openNotifi = () => { setshowNotifi(true) }
 
   const readAll = async () => {
+    if (!state.notifications.length) {
+      return
+    }
+
     const token = state.authInfo.token
     const tempNotifi = await restApi.readAllNotifi(token)
 
@@ -31,7 +35,13 @@ export const Notification = () => {
   return (
     <div className='notification-wrapper ml1 mr3'>
       <div className='notifi-icon' onClick={openNotifi}>
-        <Icon size={19} icon="Chat" />
+        {!notifications.length && (
+          <ChatBubbleIcon className='notifi-notActived' />
+        )}
+
+        {!!notifications.length && (
+          <MarkChatUnreadIcon className='notifi-actived' />
+        )}
       </div>
 
       <div className={`notifi-cotainer ${!showNotifi && ('notifi-hide')}`}>

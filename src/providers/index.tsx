@@ -207,9 +207,9 @@ export default function Provider({ children }: any) {
 
         let tempInitAuth = INIT_STATE.authInfo
         if (initAuth.account === wallet.account) {
-          if (nowTime < firstLoadTime + 3000) {
-            tempInitAuth = initAuth
-          }
+          // if (nowTime < firstLoadTime + 3000) {
+          tempInitAuth = initAuth
+          // }
         }
 
         authUpdate(tempInitAuth)
@@ -286,7 +286,7 @@ export default function Provider({ children }: any) {
       await tx.wait();
 
       dispatch({ type: "loading", payload: false })
-      tips("success", "deposit successed");
+      tips("info", "deposit request successed");
 
       return true;
     } catch (err) {
