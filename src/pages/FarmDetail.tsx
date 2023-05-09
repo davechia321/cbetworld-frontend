@@ -18,14 +18,8 @@ interface FarmDetailInterface {
 	selectedTab: number
 }
 
-interface StakeInfo {
-	total: number
-	symbol: string
-	stakingAmount: number
-	poolBalance: number
-}
-
 const initStakeInfo = {
+	rate: 0,
 	total: 0,
 	symbol: '',
 	stakingAmount: 0,
@@ -55,7 +49,7 @@ const FarmDetail = () => {
 		}
 	}, [state?.gamesList])
 
-	const [stakeInfo, setStakeInfo] = useState<StakeInfo>(initStakeInfo)
+	const [stakeInfo, setStakeInfo] = useState<StakingPoolInfo>(initStakeInfo)
 	useEffect(() => {
 		if (!gameInfo) return;
 		let poolInfo = state.stakePools[poolAddress]

@@ -1,3 +1,11 @@
+interface StakingPoolInfo {
+  rate: number
+  stakingAmount: number
+  poolBalance: number
+  total: number
+  symbol: string
+}
+
 interface StakingPoolInfos {
   [key]: StakingPoolInfo
 }

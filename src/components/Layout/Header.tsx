@@ -7,8 +7,8 @@ import detectEthereumProvider from '@metamask/detect-provider'
 
 import Icon from '../Icon';
 import Modal from '../Modal';
-import config from '../../config.json';
 import { restApi } from 'providers/restapi';
+import { config } from '../../config/config';
 import networks from '../../blockchain/networks.json';
 import { useBlockchainContext, getStore } from 'providers';
 import { Notification } from '../notification/notification';

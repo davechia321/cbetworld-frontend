@@ -14,5 +14,5 @@ yarn dev
 
 ## Deploy 
 
-Please change server information and chainId in config.json 
+Please change server information and chainId in .env 
 Now it's working on arbitrum testnet.

@@ -5,9 +5,9 @@ import { UseWalletProvider } from 'use-wallet'
 import StyledThemeProvider from './theme'
 import reportWebVitals from './reportWebVitals'
 
-import config from './config.json'
-import Provider from './providers'
 import App from './App';
+import Provider from './providers'
+import { config } from './config/config'
 
 ReactDOM.render(
   <UseWalletProvider

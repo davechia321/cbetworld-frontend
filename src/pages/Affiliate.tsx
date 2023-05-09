@@ -8,8 +8,8 @@ import "swiper/modules/free-mode/free-mode.min.css";
 import "swiper/modules/pagination/pagination.min.css";
 import '../assets/style/slider.css';
 
-import config from '../config.json';
 import Icon from '../components/Icon';
+import { config } from '../config/config';
 import { copyToClipboard } from '../util';
 import Dropdown from '../components/Dropdown';
 import line from '../assets/img/backline.webp';
@@ -40,7 +40,7 @@ const Affiliate = () => {
 	}
 
 	const linkCopy = () => {
-		let link = `${config.REACT_APP_FRONT_END}?rc=${state.authInfo.referralCode}`
+		let link = `${config.FRONTEND_URL}?rc=${state.authInfo.referralCode}`
 		copyToClipboard(link)
 	}
 
@@ -92,7 +92,7 @@ const Affiliate = () => {
 										}}
 									>
 										<p className='m0'>
-											{config.REACT_APP_FRONT_END}?rc={state.authInfo.referralCode}
+											{config.FRONTEND_URL}?rc={state.authInfo.referralCode}
 										</p>
 
 										<span onClick={linkCopy}

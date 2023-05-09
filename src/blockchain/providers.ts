@@ -1,7 +1,7 @@
 import { ethers } from 'ethers';
-import Config from "../config.json";
+import { config } from '../config/config';
 
-const supportChainId = Number(Config.CHAINID || 421613);
+const supportChainId = Number(config.CHAINID || 421613);
 
 export const RPCS = {
     5: "https://rpc.ankr.com/eth_goerli",

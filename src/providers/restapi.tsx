@@ -1,8 +1,8 @@
 import axios from "axios";
 import { tips } from '../util'
-import config from '../config.json'
+import { config } from '../config/config'
 
-axios.defaults.baseURL = config.REACT_APP_PROXY;
+axios.defaults.baseURL = config.BACKEND_URL;
 
 export const restApi = {
   // auth api

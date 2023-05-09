@@ -3,9 +3,9 @@ import io from 'socket.io-client';
 import { useWallet } from "use-wallet";
 import { createContext, useContext, useReducer, useMemo, useEffect, useState, } from "react";
 
-import config from '../config.json';
 import { restApi } from "./restapi";
 import { copyObject } from "../util";
+import { config } from '../config/config';
 import { makeStakingContract } from "../blockchain";
 import { getCTokenBalance } from "../blockchain/service";
 import { Now, tips, toBigNum, fromBigNum } from "../util";
@@ -13,7 +13,7 @@ import { ctokenTreasury, ctokenContract } from "../blockchain";
 
 // create context
 const BlockchainContext = createContext<any>({});
-const appKey = config.REACT_APP_PROXY + '-frontEnd.config'
+const appKey = config.FRONTEND_URL + '-frontEnd.config'
 
 
 function reducer(state: any, { type, payload }: any) {
@@ -142,7 +142,7 @@ export default function Provider({ children }: any) {
 
   // socket connect
   useEffect(() => {
-    const newSocket = io(config.REACT_APP_PROXY)
+    const newSocket = io(config.BACKEND_URL)
     dispatch({ type: "socket", payload: newSocket })
 
     newSocket.on('globalInfos', (data: any) => {
@@ -329,6 +329,7 @@ export default function Provider({ children }: any) {
       const stakingPool = makeStakingContract(poolAddress)
       const poolBalance = await ctokenContract.balanceOf(stakingPool.address)
       const totalStake = await stakingPool.totalSupply()
+      const getRate = await stakingPool.getRate()
       const symbol = await stakingPool.symbol()
       let stakeAmount = 0
 
@@ -342,6 +343,7 @@ export default function Provider({ children }: any) {
         stakingAmount: fromBigNum(stakeAmount, 18),
         poolBalance: fromBigNum(poolBalance, 18),
         total: fromBigNum(totalStake, 18),
+        rate: Number(getRate),
         symbol: symbol,
       }
 
