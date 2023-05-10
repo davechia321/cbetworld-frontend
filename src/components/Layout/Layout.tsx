@@ -27,7 +27,7 @@ const Layout = ({ children }: any) => {
 export default Layout;
 
 const StyledBody = styled.div`
-	padding-top: 80px;
+	padding-top: 60px;
 	min-height: 100vh;
 
 	.body {

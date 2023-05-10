@@ -95,17 +95,12 @@ const IFrame: React.FC<IFrameProps> = ({ src }) => {
     };
   }, [])
 
-  const onLoad = () => {
-
-  }
-
   return (
     <iframe
       src={src}
       ref={iframeRef}
-      id="gameIframe"
-      onLoad={onLoad}
       frameBorder="0"
+      scrolling="no"
     />
   );
 };
