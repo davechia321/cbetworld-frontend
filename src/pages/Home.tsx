@@ -57,7 +57,13 @@ export const Home = memo(() => {
 						<div onClick={() => { setShowVip(true) }}
 							className="col-lg-4 col-sm-12 cursor-pointer"
 						>
-							<h2>Welcome back, <span className='blue'>Loganworld</span></h2>
+							{state.authInfo.logined && (
+								<h2>Welcome back, <span className='blue'>Loganworld</span></h2>
+							)}
+
+							{!state.authInfo.logined && (
+								<h2>Welcome</h2>
+							)}
 							<VipProgress />
 						</div>
 
