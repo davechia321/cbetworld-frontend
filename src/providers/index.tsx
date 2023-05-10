@@ -154,7 +154,8 @@ export default function Provider({ children }: any) {
         const params = {
           balance: tempStateData.balance,
           token: tempStateData.authInfo.token,
-          notifiLength: tempStateData.notifications.length
+          notifiLength: tempStateData.notifications.length,
+          levelProgress: tempStateData.levelProgress,
         }
 
         newSocket.emit('requestUserIfo', params)
@@ -165,6 +166,8 @@ export default function Provider({ children }: any) {
       const tempBalance = userInfo.balance
       const tempNotifi = userInfo.notifications
       const tempLength = tempStateData.notifications.length
+      const levelProgress = Number(userInfo.levelProgress)
+      const level = userInfo.level
 
       if (tempBalance !== tempStateData.balance) {
         dispatch({ type: "balance", payload: tempBalance })
@@ -172,6 +175,14 @@ export default function Provider({ children }: any) {
 
       if (tempLength !== tempNotifi.length) {
         dispatch({ type: "notifications", payload: tempNotifi })
+      }
+
+      if (level !== tempStateData.level) {
+        dispatch({ type: "level", payload: level })
+      }
+
+      if (levelProgress !== tempStateData.levelProgress) {
+        dispatch({ type: "levelProgress", payload: levelProgress })
       }
     })
 
