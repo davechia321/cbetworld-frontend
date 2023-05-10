@@ -166,7 +166,7 @@ export default function Provider({ children }: any) {
       const tempBalance = userInfo.balance
       const tempNotifi = userInfo.notifications
       const tempLength = tempStateData.notifications.length
-      const levelProgress = Number(userInfo.levelProgress)
+      const levelProgress = userInfo.levelProgress
       const level = userInfo.level
 
       if (tempBalance !== tempStateData.balance) {

@@ -80,5 +80,5 @@ interface UserInfoObject {
   balance: number
   notifications: NotifiObject[]
   level: number
-  levelProgress: string
+  levelProgress: number
 }
