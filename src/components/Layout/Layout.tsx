@@ -16,7 +16,10 @@ const Layout = ({ children }: any) => {
 			<StyledBody>
 				<Sidebar />
 				<div className='body'>
-					{children}
+					<div className='body-container'>
+						{children}
+					</div>
+
 					<Footer />
 				</div>
 			</StyledBody>
@@ -31,6 +34,11 @@ const StyledBody = styled.div`
 	min-height: 100vh;
 
 	.body {
+		display: flex;
+    flex-direction: column;
+		justify-content: space-between;
+
+		min-height: 100%;
 		margin-left: 250px;
 		width: calc(100vw - 250px);
 		@media (max-width: 1280px) {
@@ -40,6 +48,13 @@ const StyledBody = styled.div`
         @media (max-width: 768px) {
 			margin-left: 0;
 			width: 100vw;
+		}
+
+		.body-container{
+			flex:1;
+			display: flex;
+    	flex-direction: column;
+			background: linear-gradient(143deg,#154269 0.00%,#010305 100.00%);
 		}
 	}
 

@@ -249,7 +249,6 @@ const BetTableItem = ({ history }: { history: BetHistoryObject }) => {
 }
 
 const StyledBetPanel = styled.div`
-	background: #081623;
 	padding: 3rem;
 
 	.panel {
@@ -341,7 +340,6 @@ const StyledBetPanel = styled.div`
 `
 
 const StyledCardPanel = styled.div`
-	background: #03080d;
 	padding: 3rem;
 	.search-bar{
 		display: flex;

@@ -75,7 +75,7 @@ const Affiliate = () => {
 						{status.selectedTab === 1 && (
 							<>
 								<p className='mt3'>
-									CBETWORLD is owned and operated by Medium Rare N.V., registration number: 145353, registered address: Fransche Bloemweg, 4 Willemstad Curaçao. Contact us at support@stake.com. Payment agent company is Medium Rare Limited with address 7-9 Riga Feraiou, LIZANTIA COURT, Office 310, Agioi Omologites, 1087 Nicosia, Cyprus and Registration number: HE 410775 Stake is authorized and regulated by the Government of Curacao and operates under License No. 8048/JAZ issued to Antillephone. Stake has passed all compliance and is legally authorized to conduct gaming operations for all games of chance and wagering.
+									Players can provide their referral link to friends, and they will receive welcome bonus when their friend activates their account.
 								</p>
 
 								<h4 className='m0 mt3'>
@@ -256,8 +256,6 @@ const StyledPanel = styled.div`
 `
 
 const StyledFarmPanel = styled.div`
-	background: #154269;
-	background: linear-gradient(143deg, #154269 0.00%, #010305 100.00%);
 	width: 100%;
 	padding: 3rem;
 	position: relative;

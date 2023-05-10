@@ -14,9 +14,9 @@ const Footer = () => {
                 </Link>
                 <p className='mr3'>© 2023 CBETWORLD | All Rights Reserved.</p>
             </div>
-            <p className='about'>
+            {/* <p className='about'>
                 CBETWORLD is owned and operated by Medium Rare N.V., registration number: 145353, registered address: Fransche Bloemweg, 4 Willemstad Curaçao. Contact us at support@stake.com. Payment agent company is Medium Rare Limited with address 7-9 Riga Feraiou, LIZANTIA COURT, Office 310, Agioi Omologites, 1087 Nicosia, Cyprus and Registration number: HE 410775 Stake is authorized and regulated by the Government of Curacao and operates under License No. 8048/JAZ issued to Antillephone. Stake has passed all compliance and is legally authorized to conduct gaming operations for all games of chance and wagering.
-            </p>
+            </p> */}
         </div>
     </StyledFooter>
 }

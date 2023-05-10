@@ -117,22 +117,94 @@ export const VipProgressModal = memo((props: VipProgressProps) => {
 
       {activeTap === 1 && (
         <>
-          <div style={{ padding: '0 0 0 1rem', borderLeft: '1px solid rgba(255,255,255, 0.3)', position: 'relative' }} className='mt3'>
-            <div style={{ position: 'absolute', left: '-11px', top: '-1px', backgroundColor: theme.modalBg, width: '22px', height: '22px', borderRadius: '50%', border: '1px solid rgba(255,255,255, 0.3)' }}></div>
-            <h4 style={{ color: '#cfcfcf' }} className='m0 '>Step 1</h4>
-            <p style={{ color: '#cfcfcf' }} className='m0 p0 pb3'>Your progress is a sum accumulated through your wager on both our casino and sportsbook. Increasing through the tiers entitles you to bigger rewards and exclusive VIP treatment.</p>
+          <div className='mt3'
+            style={{
+              padding: '0 0 0 1rem',
+              borderLeft: '1px solid rgba(255,255,255, 0.3)',
+              position: 'relative'
+            }}
+          >
+            <div style={{
+              left: '-11px',
+              top: '-1px',
+              width: '22px',
+              height: '22px',
+              borderRadius: '50%',
+              position: 'absolute',
+              backgroundColor: theme.modalBg,
+              border: '1px solid rgba(255,255,255, 0.3)'
+            }} />
+
+            <div className='vip-guide-item'>
+              <div className='vip-guide-header'>
+                <h4>Step 1 :</h4>
+                <span>Join the VIP Program</span>
+              </div>
+
+              <p className='pb3'>
+                To join the VIP program, users need to sign up for an account on your CBETWORLD website and start playing the games available. As users play, they will earn points, and once they have accumulated enough points, they will be invited to join the VIP program.
+              </p>
+            </div>
           </div>
 
-          <div style={{ padding: '0 0 0 1rem', borderLeft: '1px solid rgba(255,255,255, 0.3)', position: 'relative' }}>
-            <div style={{ position: 'absolute', left: '-11px', top: '-1px', backgroundColor: theme.modalBg, width: '22px', height: '22px', borderRadius: '50%', border: '1px solid rgba(255,255,255, 0.3)' }}></div>
-            <h4 style={{ color: '#cfcfcf' }} className='m0 '>Step 2</h4>
-            <p style={{ color: '#cfcfcf' }} className='m0 p0 pb3'>Your progress is a sum accumulated through your wager on both our casino and sportsbook. Increasing through the tiers entitles you to bigger rewards and exclusive VIP treatment.</p>
+          <div className='mt3'
+            style={{
+              padding: '0 0 0 1rem',
+              borderLeft: '1px solid rgba(255,255,255, 0.3)',
+              position: 'relative'
+            }}
+          >
+            <div style={{
+              left: '-11px',
+              top: '-1px',
+              width: '22px',
+              height: '22px',
+              borderRadius: '50%',
+              position: 'absolute',
+              backgroundColor: theme.modalBg,
+              border: '1px solid rgba(255,255,255, 0.3)'
+            }} />
+
+            <div className='vip-guide-item'>
+              <div className='vip-guide-header'>
+                <h4>Step 2 :</h4>
+                <span>Increase VIP Level</span>
+              </div>
+
+              <p className='pb3'>
+                Once a user is part of the VIP program, their VIP level will increase based on their performance in the games. If they win, their VIP level will increase, and if they lose, their VIP level will not increase. This incentivizes users to perform well in the games and rewards those who are successful.
+              </p>
+            </div>
           </div>
 
-          <div style={{ padding: '0 0 0 1rem', borderLeft: '1px solid rgba(255,255,255, 0.3)', position: 'relative' }}>
-            <div style={{ position: 'absolute', left: '-11px', top: '-1px', backgroundColor: theme.modalBg, width: '22px', height: '22px', borderRadius: '50%', border: '1px solid rgba(255,255,255, 0.3)' }}></div>
-            <h4 style={{ color: '#cfcfcf' }} className='m0'>Step 3</h4>
-            <p style={{ color: '#cfcfcf' }} className='m0 p0 mb5'>Your progress is a sum accumulated through your wager on both our casino and sportsbook. Increasing through the tiers entitles you to bigger rewards and exclusive VIP treatment.</p>
+          <div className='mt3'
+            style={{
+              padding: '0 0 0 1rem',
+              borderLeft: '1px solid rgba(255,255,255, 0.3)',
+              position: 'relative'
+            }}
+          >
+            <div style={{
+              left: '-11px',
+              top: '-1px',
+              width: '22px',
+              height: '22px',
+              borderRadius: '50%',
+              position: 'absolute',
+              backgroundColor: theme.modalBg,
+              border: '1px solid rgba(255,255,255, 0.3)'
+            }} />
+
+            <div className='vip-guide-item'>
+              <div className='vip-guide-header'>
+                <h4>Step 3 :</h4>
+                <span> Enjoy VIP Benefits</span>
+              </div>
+
+              <p className='pb3'>
+                In the future, you may also consider offering a VIP level upgrading bonus as an additional incentive for users to join and remain active in the VIP program.
+              </p>
+            </div>
           </div>
         </>
       )}

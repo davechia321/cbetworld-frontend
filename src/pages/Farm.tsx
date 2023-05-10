@@ -112,8 +112,6 @@ export default Farm;
 
 
 const StyledFarmPanel = styled.div`
-	background: #154269;
-	background: linear-gradient(143deg, #154269 0.00%, #010305 100.00%);
 	width: 100%;
 	padding: 3rem;
 	position: relative;

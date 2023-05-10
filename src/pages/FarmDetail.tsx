@@ -127,7 +127,10 @@ const FarmDetail = () => {
 									<div className="flex center">
 										<img alt={gameInfo?.name}
 											src={gameInfo?.gameImageUrl}
-											style={{ maxWidth: '100%' }}
+											style={{
+												maxWidth: '100%',
+												borderRadius: '1rem',
+											}}
 										/>
 									</div>
 								</div>
@@ -322,8 +325,6 @@ const StyledPanel = styled.div`
 `
 
 const StyledFarmPanel = styled.div`
-	background: #154269;
-	background: linear-gradient(143deg, #154269 0.00%, #010305 100.00%);
 	width: 100%;
 	padding: 3rem;
 	position: relative;
@@ -344,11 +345,12 @@ const StyledFarmPanel = styled.div`
 	.backimg {
 		z-index: 0;
 		img {
-			width: 700px;
-			position: absolute;
 			top: -150px;
+			width: 700px;
 			right: -400px;
+			position: absolute;
 			z-index: 0;
+
 			-webkit-animation: line-animation 3s infinite; /* Safari, Chrome and Opera > 12.1 */
 			-moz-animation: line-animation 3s infinite; /* Firefox < 16 */
 			-ms-animation: line-animation 3s infinite; /* Internet Explorer */
