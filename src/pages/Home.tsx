@@ -45,6 +45,12 @@ export const Home = memo(() => {
 		setGamesList(tempList)
 	}
 
+	const viewAll = () => {
+		if (searchGame !== '') {
+			setSearchGame('')
+		}
+	}
+
 	return (
 		<Layout>
 			<StyledAbout>
@@ -93,7 +99,8 @@ export const Home = memo(() => {
 									setSearchGame(target.value)
 								}}
 							/>
-							<button>VIEW ALL</button>
+
+							<button onClick={viewAll}>VIEW ALL</button>
 						</div>
 
 						<div className="flex middle sort right">
