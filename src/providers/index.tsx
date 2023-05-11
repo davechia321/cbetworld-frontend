@@ -386,6 +386,8 @@ export default function Provider({ children }: any) {
         dispatch({ type: "loading", payload: false })
         tips("success", "staking successed");
 
+        getStakingPoolInfo(poolAddr)
+
         return true;
       } catch (err) {
         dispatch({ type: "loading", payload: false })
@@ -412,6 +414,9 @@ export default function Provider({ children }: any) {
 
         dispatch({ type: "loading", payload: false })
         tips("success", "unStaking successed");
+
+        getStakingPoolInfo(poolAddr)
+
         return true;
       } catch (err) {
         dispatch({ type: "loading", payload: false })
