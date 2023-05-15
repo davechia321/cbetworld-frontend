@@ -24,6 +24,7 @@ const initStakeInfo = {
 	symbol: '',
 	stakingAmount: 0,
 	poolBalance: 0,
+	apy: 0,
 }
 
 const FarmDetail = () => {
