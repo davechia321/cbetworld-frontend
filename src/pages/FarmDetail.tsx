@@ -49,11 +49,11 @@ const FarmDetail = () => {
 				const startDay = +new Date(checkGame.date)
 				const currentDay = +new Date(checkGame.nowDate)
 				const diffDays = Math.ceil((currentDay - startDay) / oneDay)
-				const tempApk = (checkGame.totalApk / diffDays) * 365
+				const tempApy = (checkGame.totalApy / diffDays) * 365
 
 				setGameInfo({
 					...checkGame,
-					apk: tempApk
+					apy: tempApy
 				})
 			}
 		}
@@ -165,8 +165,8 @@ const FarmDetail = () => {
 										</div>
 
 										<div className="col-lg-2 col-sm-12">
-											<p>APK</p>
-											<p className='m0'>{gameInfo?.apk.toFixed(2)}</p>
+											<p>APY</p>
+											<p className='m0'>{gameInfo?.apy.toFixed(2)}</p>
 										</div>
 									</div>
 

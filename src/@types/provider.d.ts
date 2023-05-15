@@ -19,7 +19,7 @@ interface GameInfoObject {
   gameImageUrl: string,
   frontendurl: string,
   backendurl: string,
-  totalApk: number,
+  totalApy: number,
   nowDate: string,
   date: string,
 }
