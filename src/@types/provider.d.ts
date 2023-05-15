@@ -3,7 +3,8 @@ interface StakingPoolInfo {
   stakingAmount: number
   poolBalance: number
   total: number
-  symbol: string
+  symbol: string,
+  apy?: number
 }
 
 interface StakingPoolInfos {

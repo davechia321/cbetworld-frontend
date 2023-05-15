@@ -66,7 +66,12 @@ const FarmDetail = () => {
 		let poolInfo = state.stakePools[poolAddress]
 
 		if (!!poolInfo) {
-			setStakeInfo(poolInfo)
+			let tempApy = gameInfo.apy / poolInfo.total
+
+			setStakeInfo({
+				...poolInfo,
+				apy: tempApy * 100
+			})
 		}
 	}, [state.stakePools, gameInfo])
 
@@ -167,7 +172,7 @@ const FarmDetail = () => {
 
 										<div className="col-lg-2 col-sm-12">
 											<p>APY</p>
-											<p className='m0'>{gameInfo?.apy.toFixed(2)}</p>
+											<p className='m0'>{stakeInfo?.apy.toFixed(2)}</p>
 										</div>
 									</div>
 

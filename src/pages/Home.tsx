@@ -68,8 +68,16 @@ export const Home = memo(() => {
 							)}
 
 							{!state.authInfo.logined && (
-								<h2>Welcome</h2>
+								<>
+									<h2>Welcome to CBET World!</h2>
+
+									<span>
+										Sign up today to unlock the full potential of CBET World and embark on an unforgettable journey of entertainment and winnings.
+										Start your adventure now
+									</span>
+								</>
 							)}
+
 							<VipProgress />
 						</div>
 

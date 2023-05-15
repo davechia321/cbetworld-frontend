@@ -274,6 +274,7 @@ export default function Provider({ children }: any) {
             tempLevelProgress = progress || 0
           }
 
+          console.log(tempDailyData)
           if (!!tempDailyData) {
             dispatch({
               type: "dailyBonus",
