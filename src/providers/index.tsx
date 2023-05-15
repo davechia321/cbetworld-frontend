@@ -225,10 +225,15 @@ export default function Provider({ children }: any) {
         tempAmount = await getCTokenBalance(wallet.account)
 
         let tempInitAuth = INIT_STATE.authInfo
+
         if (initAuth.account === wallet.account) {
-          // if (nowTime < firstLoadTime + 3000) {
-          tempInitAuth = initAuth
-          // }
+          const tempToken = initAuth.token
+          const loginStatus = await restApi.checkToken(tempToken)
+
+          if (loginStatus) {
+            tempInitAuth = initAuth
+            // if (nowTime < firstLoadTime + 3000) { }
+          }
         }
 
         authUpdate(tempInitAuth)

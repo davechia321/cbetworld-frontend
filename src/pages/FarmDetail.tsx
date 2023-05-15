@@ -29,8 +29,7 @@ const initStakeInfo = {
 const FarmDetail = () => {
 	// @ts-ignore
 	const theme = useContext(ThemeContext)
-	const [status, setStatus] = React.useState<FarmDetailInterface>({ selectedTab: 1 })
-	const updateStatus = (params: Partial<FarmDetailInterface>) => setStatus({ ...status, ...params })
+	const [activeTab, setActiveTab] = useState<number>(1)
 
 	let { poolAddress } = useParams<any>();
 	const [gameInfo, setGameInfo] = useState<any>(null)
@@ -45,7 +44,18 @@ const FarmDetail = () => {
 				return list.poolAddress === poolAddress
 			});
 
-			if (!!checkGame) setGameInfo(checkGame)
+			if (!!checkGame) {
+				const oneDay = 24 * 60 * 60 * 1000;
+				const startDay = +new Date(checkGame.date)
+				const currentDay = +new Date(checkGame.nowDate)
+				const diffDays = Math.ceil((currentDay - startDay) / oneDay)
+				const tempApk = (checkGame.totalApk / diffDays) * 365
+
+				setGameInfo({
+					...checkGame,
+					apk: tempApk
+				})
+			}
 		}
 	}, [state?.gamesList])
 
@@ -149,9 +159,14 @@ const FarmDetail = () => {
 											</div>
 										</div>
 
-										<div className="col-lg-6 col-sm-12">
+										<div className="col-lg-4 col-sm-12">
 											<p>Name</p>
 											<p className='m0'>{gameInfo?.name}</p>
+										</div>
+
+										<div className="col-lg-2 col-sm-12">
+											<p>APK</p>
+											<p className='m0'>{gameInfo?.apk.toFixed(2)}</p>
 										</div>
 									</div>
 
@@ -198,21 +213,21 @@ const FarmDetail = () => {
 											>
 												<div className="flex">
 													<StyledVIPTab>
-														<div onClick={() => { updateStatus({ selectedTab: 1 }) }}
-															className={`menu ${status.selectedTab === 1 ? 'active' : ''}`}
+														<div onClick={() => { setActiveTab(1) }}
+															className={`menu ${activeTab === 1 ? 'active' : ''}`}
 														>
 															Stake
 														</div>
 
-														<div onClick={() => { updateStatus({ selectedTab: 2 }) }}
-															className={`menu ${status.selectedTab === 2 ? 'active' : ''}`}
+														<div onClick={() => { setActiveTab(2) }}
+															className={`menu ${activeTab === 2 ? 'active' : ''}`}
 														>
 															UnStake
 														</div>
 													</StyledVIPTab>
 												</div>
 
-												{status.selectedTab === 1 && (
+												{activeTab === 1 && (
 													<div className="flex middle mt3">
 														<div style={{ width: '100%' }}>
 															<input type="number"
@@ -232,7 +247,7 @@ const FarmDetail = () => {
 													</div>
 												)}
 
-												{status.selectedTab === 2 && (
+												{activeTab === 2 && (
 													<div className="flex middle mt3">
 														<div style={{ width: '100%' }}>
 															<input type="number"

@@ -5,6 +5,19 @@ import { config } from '../config/config'
 axios.defaults.baseURL = config.BACKEND_URL;
 
 export const restApi = {
+  // check auth token
+  checkToken: async (authToken: string) => {
+    try {
+      const result = await axios.post('/api/loginStatus', {}, {
+        headers: { "authorization": authToken }
+      })
+
+      return !!result?.data?.status;
+    } catch (error) {
+      return false;
+    }
+  },
+
   // auth api
   register: async (params?: { email: string, name: string, sign: string, address: string }): Promise<any> => {
     try {

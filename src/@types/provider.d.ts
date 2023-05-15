@@ -19,6 +19,9 @@ interface GameInfoObject {
   gameImageUrl: string,
   frontendurl: string,
   backendurl: string,
+  totalApk: number,
+  nowDate: string,
+  date: string,
 }
 
 interface BetHistoryObject {
