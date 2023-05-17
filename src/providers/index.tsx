@@ -331,6 +331,10 @@ export default function Provider({ children }: any) {
       dispatch({ type: "loading", payload: false })
       tips("info", "deposit request successed");
 
+      // set ctoekn amount
+      let tempAmount = await getCTokenBalance(wallet.account)
+      dispatch({ type: "amount", payload: tempAmount })
+
       return true;
     } catch (err) {
       dispatch({ type: "loading", payload: false })
